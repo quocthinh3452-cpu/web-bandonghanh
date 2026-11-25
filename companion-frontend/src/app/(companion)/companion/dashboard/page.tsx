@@ -1,18 +1,22 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { RevenueStats } from '@/modules/companion/types/companion.types';
+import { useAuth } from '@/shared/context/AuthContext';
+import { apiClient } from '@/shared/lib/apiClient';
 
 export default function CompanionDashboardPage() {
+  const { user, isLoading: authLoading } = useAuth();
   const [stats, setStats] = useState<RevenueStats | null>(null);
 
+  const companionId = user?.userId;
+
   useEffect(() => {
-    // TODO: Thay companionId bằng ID lấy từ AuthContext
-    const companionId = 1;
-    fetch(`http://localhost:8080/api/v1/companions/${companionId}/stats`)
-      .then(res => res.ok ? res.json() : null)
+    if (authLoading || !companionId) return;
+
+    apiClient.get<RevenueStats>(`/api/v1/companions/${companionId}/stats`)
       .then(data => setStats(data))
       .catch(console.error);
-  }, []);
+  }, [companionId, authLoading]);
 
   const statCards = [
     { label: 'Tổng doanh thu', value: stats ? `${stats.totalEarnings.toLocaleString('vi-VN')} đ` : '---', color: 'text-green-400', bg: 'bg-green-500/10 border-green-500/20', icon: '💰' },

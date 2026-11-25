@@ -1,0 +1,13 @@
+HUONG DAN BO SUNG API NGUOI DONG HANH
+
+1. Ghi de/copy thu muc src nay vao companion-backend/src (giu nguyen cac file khac).
+2. Chay lai backend: .\mvnw.cmd spring-boot:run
+3. Hibernate ddl-auto=update se tao bang companion_available_slots khi backend ket noi DB.
+4. API ho so va lich ranh chi cho phep tai khoan role COMPANION cap nhat dung userId cua minh.
+5. Frontend can gui Authorization: Bearer <token> cho cac API nay; apiClient.ts trong frontend zip da doc token tu localStorage key t_companion_token.
+
+API:
+GET/PUT /api/v1/companions/{id}/profile
+GET/PUT /api/v1/companions/{id}/slots
+
+Luu y: file SQL goc dung MyISAM; neu can transaction an toan cho cac bang moi, nen chuyen bang companion_profiles/users sang InnoDB sau khi backup.

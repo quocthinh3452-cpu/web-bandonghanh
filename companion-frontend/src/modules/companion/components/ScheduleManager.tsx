@@ -1,68 +1,173 @@
+
 'use client';
-import { useState } from 'react';
-import { AvailableSlot } from '../types/companion.types';
+
+import { useEffect, useState } from 'react';
+import type { AvailableSlot } from '../types/companion.types';
 
 interface Props {
   slots: AvailableSlot[];
-  onSave: (slots: AvailableSlot[]) => void;
+  onSave: (slots: AvailableSlot[]) => Promise<void>;
+  saving: boolean;
 }
 
-const DAYS = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+const DAYS = [
+  'Chủ nhật',
+  'Thứ 2',
+  'Thứ 3',
+  'Thứ 4',
+  'Thứ 5',
+  'Thứ 6',
+  'Thứ 7',
+];
 
-export default function ScheduleManager({ slots, onSave }: Props) {
+export default function ScheduleManager({
+  slots,
+  onSave,
+  saving,
+}: Props) {
   const [localSlots, setLocalSlots] = useState<AvailableSlot[]>(slots);
 
+  // Đồng bộ lịch khi dữ liệu từ API được tải về
+  useEffect(() => {
+    setLocalSlots(slots);
+  }, [slots]);
+
+  // Bật hoặc tắt ngày rảnh
   const toggleDay = (dayIndex: number) => {
-    const exists = localSlots.find(s => s.dayOfWeek === dayIndex);
-    if (exists) {
-      setLocalSlots(localSlots.filter(s => s.dayOfWeek !== dayIndex));
-    } else {
-      setLocalSlots([...localSlots, { dayOfWeek: dayIndex, startTime: '08:00', endTime: '22:00' }]);
-    }
+    setLocalSlots((prev) => {
+      const exists = prev.some(
+        (slot) => slot.dayOfWeek === dayIndex
+      );
+
+      if (exists) {
+        return prev.filter(
+          (slot) => slot.dayOfWeek !== dayIndex
+        );
+      }
+
+      return [
+        ...prev,
+        {
+          dayOfWeek: dayIndex,
+          startTime: '08:00',
+          endTime: '22:00',
+        },
+      ].sort((a, b) => a.dayOfWeek - b.dayOfWeek);
+    });
   };
 
-  const updateSlot = (dayIndex: number, field: 'startTime' | 'endTime', value: string) => {
-    setLocalSlots(localSlots.map(s =>
-      s.dayOfWeek === dayIndex ? { ...s, [field]: value } : s
-    ));
+  // Thay đổi giờ bắt đầu hoặc kết thúc
+  const updateSlot = (
+    dayIndex: number,
+    field: 'startTime' | 'endTime',
+    value: string
+  ) => {
+    setLocalSlots((prev) =>
+      prev.map((slot) =>
+        slot.dayOfWeek === dayIndex
+          ? { ...slot, [field]: value }
+          : slot
+      )
+    );
+  };
+
+  // Kiểm tra và lưu lịch
+  const handleSave = async () => {
+    for (const slot of localSlots) {
+      if (
+        !slot.startTime ||
+        !slot.endTime ||
+        slot.startTime >= slot.endTime
+      ) {
+        alert(`Giờ của ${DAYS[slot.dayOfWeek]} không hợp lệ.`);
+        return;
+      }
+    }
+
+    await onSave(localSlots);
   };
 
   return (
-    <div className="bg-[#1c1c24] border border-[#2d2d3a] rounded-2xl p-6">
-      <h3 className="text-lg font-bold text-white mb-6">🗓️ Thiết lập khung giờ rảnh</h3>
+    <div className="bg-[#1c1c24] border border-[#2d2d3a] rounded-2xl p-6 space-y-5">
+      <div>
+        <h3 className="text-lg font-bold text-white">
+          📅 Lịch rảnh của tôi
+        </h3>
+        <p className="text-gray-400 text-sm mt-1">
+          Chọn những ngày và khung giờ bạn có thể nhận lịch.
+        </p>
+      </div>
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         {DAYS.map((day, index) => {
-          const slot = localSlots.find(s => s.dayOfWeek === index);
-          const isActive = !!slot;
+          const slot = localSlots.find(
+            (item) => item.dayOfWeek === index
+          );
+
+          const checked = Boolean(slot);
 
           return (
-            <div key={index} className={`flex items-center gap-4 p-4 rounded-xl border transition-colors ${isActive ? 'border-red-500/30 bg-red-500/5' : 'border-[#333342] bg-[#111116]'}`}>
-              <label className="flex items-center gap-3 cursor-pointer min-w-[120px]">
+            <div
+              key={index}
+              className="rounded-xl border border-[#333342] bg-[#252530] p-4"
+            >
+              <label className="flex items-center gap-3 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={isActive}
+                  checked={checked}
+                  disabled={saving}
                   onChange={() => toggleDay(index)}
                   className="w-4 h-4 accent-red-500"
                 />
-                <span className={`font-medium ${isActive ? 'text-white' : 'text-gray-500'}`}>{day}</span>
+
+                <span className="text-white font-semibold">
+                  {day}
+                </span>
+
+                <span className="ml-auto text-sm text-gray-400">
+                  {checked ? 'Có thể nhận lịch' : 'Nghỉ'}
+                </span>
               </label>
 
-              {isActive && slot && (
-                <div className="flex items-center gap-3 text-sm">
-                  <input
-                    type="time"
-                    value={slot.startTime}
-                    onChange={e => updateSlot(index, 'startTime', e.target.value)}
-                    className="bg-[#252530] text-gray-200 border border-[#333342] p-2 rounded-lg outline-none focus:border-red-500"
-                  />
-                  <span className="text-gray-500">đến</span>
-                  <input
-                    type="time"
-                    value={slot.endTime}
-                    onChange={e => updateSlot(index, 'endTime', e.target.value)}
-                    className="bg-[#252530] text-gray-200 border border-[#333342] p-2 rounded-lg outline-none focus:border-red-500"
-                  />
+              {slot && (
+                <div className="grid grid-cols-2 gap-3 mt-4">
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">
+                      Giờ bắt đầu
+                    </label>
+                    <input
+                      type="time"
+                      value={slot.startTime}
+                      disabled={saving}
+                      onChange={(e) =>
+                        updateSlot(
+                          index,
+                          'startTime',
+                          e.target.value
+                        )
+                      }
+                      className="w-full bg-[#1c1c24] text-white border border-[#444454] p-2 rounded-lg outline-none focus:border-red-500 disabled:opacity-50"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">
+                      Giờ kết thúc
+                    </label>
+                    <input
+                      type="time"
+                      value={slot.endTime}
+                      disabled={saving}
+                      onChange={(e) =>
+                        updateSlot(
+                          index,
+                          'endTime',
+                          e.target.value
+                        )
+                      }
+                      className="w-full bg-[#1c1c24] text-white border border-[#444454] p-2 rounded-lg outline-none focus:border-red-500 disabled:opacity-50"
+                    />
+                  </div>
                 </div>
               )}
             </div>
@@ -71,10 +176,12 @@ export default function ScheduleManager({ slots, onSave }: Props) {
       </div>
 
       <button
-        onClick={() => onSave(localSlots)}
-        className="mt-6 w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3.5 rounded-xl transition-all shadow-[0_0_15px_rgba(220,38,38,0.3)]"
+        type="button"
+        onClick={handleSave}
+        disabled={saving}
+        className="w-full bg-red-600 hover:bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-xl transition-all"
       >
-        Lưu lịch rảnh
+        {saving ? 'Đang lưu lịch rảnh...' : 'Lưu lịch rảnh'}
       </button>
     </div>
   );

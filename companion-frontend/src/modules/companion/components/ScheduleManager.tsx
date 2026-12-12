@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { AvailableSlot } from '../types/companion.types';
 
 interface Props {
@@ -20,29 +19,32 @@ const DAYS = [
   'Thứ 7',
 ];
 
+function normalizeTime(value: string): string {
+  return value ? value.slice(0, 5) : '';
+}
+
 export default function ScheduleManager({
   slots,
   onSave,
   saving,
 }: Props) {
-  const [localSlots, setLocalSlots] = useState<AvailableSlot[]>(slots);
-
-  // Đồng bộ lịch khi dữ liệu từ API được tải về
-  useEffect(() => {
-    setLocalSlots(slots);
-  }, [slots]);
+  const [localSlots, setLocalSlots] = useState<AvailableSlot[]>(() =>
+    (slots || []).map((slot) => ({
+      ...slot,
+      startTime: normalizeTime(slot.startTime),
+      endTime: normalizeTime(slot.endTime),
+    }))
+  );
+  const [validationError, setValidationError] = useState('');
 
   // Bật hoặc tắt ngày rảnh
   const toggleDay = (dayIndex: number) => {
+    setValidationError('');
     setLocalSlots((prev) => {
-      const exists = prev.some(
-        (slot) => slot.dayOfWeek === dayIndex
-      );
+      const exists = prev.some((slot) => slot.dayOfWeek === dayIndex);
 
       if (exists) {
-        return prev.filter(
-          (slot) => slot.dayOfWeek !== dayIndex
-        );
+        return prev.filter((slot) => slot.dayOfWeek !== dayIndex);
       }
 
       return [
@@ -62,10 +64,11 @@ export default function ScheduleManager({
     field: 'startTime' | 'endTime',
     value: string
   ) => {
+    setValidationError('');
     setLocalSlots((prev) =>
       prev.map((slot) =>
         slot.dayOfWeek === dayIndex
-          ? { ...slot, [field]: value }
+          ? { ...slot, [field]: normalizeTime(value) }
           : slot
       )
     );
@@ -73,18 +76,21 @@ export default function ScheduleManager({
 
   // Kiểm tra và lưu lịch
   const handleSave = async () => {
-    for (const slot of localSlots) {
-      if (
-        !slot.startTime ||
-        !slot.endTime ||
-        slot.startTime >= slot.endTime
-      ) {
-        alert(`Giờ của ${DAYS[slot.dayOfWeek]} không hợp lệ.`);
+    setValidationError('');
+    const normalized = localSlots.map((slot) => ({
+      ...slot,
+      startTime: normalizeTime(slot.startTime),
+      endTime: normalizeTime(slot.endTime),
+    }));
+
+    for (const slot of normalized) {
+      if (!slot.startTime || !slot.endTime || slot.startTime >= slot.endTime) {
+        setValidationError(`Khung giờ của ${DAYS[slot.dayOfWeek]} không hợp lệ (giờ kết thúc phải sau giờ bắt đầu).`);
         return;
       }
     }
 
-    await onSave(localSlots);
+    await onSave(normalized);
   };
 
   return (
@@ -94,16 +100,19 @@ export default function ScheduleManager({
           📅 Lịch rảnh của tôi
         </h3>
         <p className="text-gray-400 text-sm mt-1">
-          Chọn những ngày và khung giờ bạn có thể nhận lịch.
+          Chọn những ngày và khung giờ bạn có thể nhận lịch. Khách hàng chỉ có thể đặt trong các ngày và khung giờ đã chọn (nếu bỏ chọn tất cả, khách có thể đặt mọi ngày còn trống).
         </p>
       </div>
 
+      {validationError && (
+        <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">
+          {validationError}
+        </div>
+      )}
+
       <div className="space-y-4">
         {DAYS.map((day, index) => {
-          const slot = localSlots.find(
-            (item) => item.dayOfWeek === index
-          );
-
+          const slot = localSlots.find((item) => item.dayOfWeek === index);
           const checked = Boolean(slot);
 
           return (
@@ -120,11 +129,9 @@ export default function ScheduleManager({
                   className="w-4 h-4 accent-red-500"
                 />
 
-                <span className="text-white font-semibold">
-                  {day}
-                </span>
+                <span className="text-white font-semibold">{day}</span>
 
-                <span className="ml-auto text-sm text-gray-400">
+                <span className={`ml-auto text-sm ${checked ? 'text-emerald-400' : 'text-gray-400'}`}>
                   {checked ? 'Có thể nhận lịch' : 'Nghỉ'}
                 </span>
               </label>
@@ -137,14 +144,10 @@ export default function ScheduleManager({
                     </label>
                     <input
                       type="time"
-                      value={slot.startTime}
+                      value={normalizeTime(slot.startTime)}
                       disabled={saving}
                       onChange={(e) =>
-                        updateSlot(
-                          index,
-                          'startTime',
-                          e.target.value
-                        )
+                        updateSlot(index, 'startTime', e.target.value)
                       }
                       className="w-full bg-[#1c1c24] text-white border border-[#444454] p-2 rounded-lg outline-none focus:border-red-500 disabled:opacity-50"
                     />
@@ -156,14 +159,10 @@ export default function ScheduleManager({
                     </label>
                     <input
                       type="time"
-                      value={slot.endTime}
+                      value={normalizeTime(slot.endTime)}
                       disabled={saving}
                       onChange={(e) =>
-                        updateSlot(
-                          index,
-                          'endTime',
-                          e.target.value
-                        )
+                        updateSlot(index, 'endTime', e.target.value)
                       }
                       className="w-full bg-[#1c1c24] text-white border border-[#444454] p-2 rounded-lg outline-none focus:border-red-500 disabled:opacity-50"
                     />

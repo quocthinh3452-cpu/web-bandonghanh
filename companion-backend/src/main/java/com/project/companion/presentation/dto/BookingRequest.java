@@ -7,10 +7,12 @@ import java.time.LocalTime;
 @Data
 public class BookingRequest {
     private Long companionId;
-    private Long customerId; // Tạm thời truyền tĩnh vì chưa làm Đăng nhập
+    private Long customerId;
     private LocalDate bookingDate;
     private LocalTime startTime;
     private Integer durationHours;
     private String location;
     private Long totalPrice;
+    private String paymentMethod; // BANK_TRANSFER, MOMO, VNPAY, CASH
+    private Boolean paidNow;
 }

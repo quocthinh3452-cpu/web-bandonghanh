@@ -36,13 +36,17 @@ public class SecurityConfig {
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
-                .exceptionHandling(ex ->
-                        ex.authenticationEntryPoint((request, response, authException) ->
-                                response.sendError(
-                                        HttpServletResponse.SC_UNAUTHORIZED,
-                                        "Vui lòng đăng nhập lại."
-                                )
-                        )
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write("{\"message\":\"Vui lòng đăng nhập lại.\"}");
+                        })
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write("{\"message\":\"Bạn không có quyền truy cập chức năng này.\"}");
+                        })
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
@@ -50,8 +54,9 @@ public class SecurityConfig {
                         // Cho phép đăng nhập và đăng ký không cần JWT
                         .requestMatchers("/api/v1/auth/**").permitAll()
 
-                        // Cho phép truy cập trang chủ và lỗi
+                        // Cho phép truy cập trang chủ, ảnh tải lên và lỗi
                         .requestMatchers("/", "/error").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
 
                         // Cho phép khách xem danh sách companion
                         .requestMatchers(

@@ -22,6 +22,8 @@ export interface BookingRequest {
   durationHours: number;
   location: string;
   totalPrice: number;
+  paymentMethod?: string;
+  paidNow?: boolean;
 }
 
 // Interface lịch sử đặt lịch
@@ -34,4 +36,23 @@ export interface BookingHistory {
   location: string;
   totalPrice: number;
   status: BookingStatus;
+  paymentMethod?: string;
+  paymentStatus?: number; // 0: Chưa thanh toán, 1: Đã thanh toán, 2: Đã hoàn tiền
+  transactionCode?: string;
+  paidAt?: string;
+}
+
+export interface PaymentResponse {
+  bookingId: number;
+  paymentMethod: string;
+  paymentStatus: number;
+  transactionCode: string;
+  paidAt: string;
+  message: string;
+}
+
+export interface CompanionAvailableSlot {
+  dayOfWeek: number; // 0: Chủ nhật, 1-6: Thứ 2 - Thứ 7
+  startTime: string;
+  endTime: string;
 }

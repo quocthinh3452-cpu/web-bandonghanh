@@ -4,19 +4,42 @@ import { useState, useEffect, Suspense } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import BookingForm from '@/modules/customer/components/BookingForm';
-import { getCompanionById } from '@/modules/customer/services/customerService';
-import { Companion } from '@/modules/customer/types/customer.types';
+import {
+  getCompanionById,
+  getCompanionAvailableSlots,
+} from '@/modules/customer/services/customerService';
+import {
+  Companion,
+  CompanionAvailableSlot,
+} from '@/modules/customer/types/customer.types';
+import { API_BASE_URL } from '@/shared/lib/apiClient';
+
+const DAY_NAMES = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+
+function resolveAvatar(avatarUrl: string | undefined, fullName: string) {
+  if (!avatarUrl) {
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=random&size=256`;
+  }
+  return avatarUrl.startsWith('/uploads/') ? `${API_BASE_URL}${avatarUrl}` : avatarUrl;
+}
 
 function CompanionDetailContent() {
   const params = useParams();
   const companionId = Number(params.id);
 
   const [companion, setCompanion] = useState<Companion | null>(null);
+  const [availableSlots, setAvailableSlots] = useState<CompanionAvailableSlot[]>([]);
 
   useEffect(() => {
     if (!companionId) return;
-    getCompanionById(companionId)
-      .then((data) => setCompanion(data))
+    Promise.all([
+      getCompanionById(companionId),
+      getCompanionAvailableSlots(companionId).catch(() => [] as CompanionAvailableSlot[]),
+    ])
+      .then(([compData, slotsData]) => {
+        setCompanion(compData);
+        setAvailableSlots(slotsData || []);
+      })
       .catch((err) => console.error('Lỗi tải chi tiết:', err));
   }, [companionId]);
 
@@ -42,13 +65,11 @@ function CompanionDetailContent() {
           {/* Cột trái: Thông tin hồ sơ người đồng hành */}
           <div className="lg:col-span-2 bg-[#1c1c24] border border-[#2d2d3a] rounded-3xl p-8 flex flex-col sm:flex-row gap-8 shadow-xl">
             <img
-              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
-                companion.fullName
-              )}&background=random&size=256`}
+              src={resolveAvatar(companion.avatarUrl, companion.fullName)}
               alt={companion.fullName}
               className="w-40 h-40 rounded-2xl object-cover border border-[#333342] shrink-0"
             />
-            <div>
+            <div className="flex-1">
               <h1 className="text-3xl font-black text-white">{companion.fullName}</h1>
 
               <div className="flex flex-wrap gap-2 mt-3">
@@ -59,7 +80,7 @@ function CompanionDetailContent() {
                   👤 {companion.age} tuổi
                 </span>
                 <span className="bg-amber-500/20 text-amber-400 border border-amber-500/30 px-3 py-1 rounded-full text-xs font-semibold">
-                  ⚧ {companion.gender}
+                  {companion.gender === 0 ? '♀ Nữ' : '♂ Nam'}
                 </span>
               </div>
 
@@ -68,8 +89,32 @@ function CompanionDetailContent() {
                   Giới thiệu bản thân
                 </h2>
                 <p className="text-gray-300 leading-relaxed">
-                  {companion.bio || 'Chưa có mô tả giới thiệu.'}
+                  {companion.description || companion.bio || 'Chưa có mô tả giới thiệu.'}
                 </p>
+              </div>
+
+              {/* Hiển thị lịch rảnh hàng tuần */}
+              <div className="mt-6 pt-5 border-t border-[#2d2d3a]">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-gray-400 mb-3">
+                  📅 Lịch rảnh hàng tuần
+                </h2>
+                {availableSlots.length === 0 ? (
+                  <p className="text-sm text-emerald-400">
+                    Linh hoạt nhận lịch tất cả các ngày trong tuần.
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {availableSlots.map((slot) => (
+                      <span
+                        key={slot.dayOfWeek}
+                        className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-xl text-xs font-semibold"
+                      >
+                        {DAY_NAMES[slot.dayOfWeek] || `Ngày ${slot.dayOfWeek}`}:{' '}
+                        {slot.startTime.slice(0, 5)} - {slot.endTime.slice(0, 5)}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -78,7 +123,9 @@ function CompanionDetailContent() {
           <div>
             <BookingForm
               companionId={companion.id}
+              companionName={companion.fullName}
               pricePerHour={companion.pricePerHour}
+              availableSlots={availableSlots}
             />
           </div>
         </div>

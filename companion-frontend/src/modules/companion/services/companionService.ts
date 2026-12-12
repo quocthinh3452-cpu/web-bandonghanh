@@ -31,6 +31,13 @@ export async function updateCompanionProfile(companionId: number, data: Partial<
   return apiClient.put<string>(`/api/v1/companions/${companionId}/profile`, data);
 }
 
+// Tải lên tệp ảnh đại diện
+export async function uploadCompanionAvatar(companionId: number, file: File) {
+  const formData = new FormData();
+  formData.append('file', file);
+  return apiClient.postForm<{ avatarUrl: string }>(`/api/v1/companions/${companionId}/avatar`, formData);
+}
+
 // Lấy lịch rảnh
 export async function getAvailableSlots(companionId: number) {
   return apiClient.get<AvailableSlot[]>(`/api/v1/companions/${companionId}/slots`);

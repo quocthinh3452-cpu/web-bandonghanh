@@ -1,21 +1,37 @@
 'use client';
+
 import { useState, useEffect } from 'react';
 import { RevenueStats } from '@/modules/companion/types/companion.types';
 import { useAuth } from '@/shared/context/AuthContext';
-import { apiClient } from '@/shared/lib/apiClient';
+import { getRevenueStats } from '@/modules/companion/services/companionService';
 
 export default function CompanionDashboardPage() {
   const { user, isLoading: authLoading } = useAuth();
   const [stats, setStats] = useState<RevenueStats | null>(null);
+  const [error, setError] = useState('');
 
-  const companionId = user?.userId;
+  const companionId = user?.role?.toUpperCase() === 'COMPANION' ? user.userId : undefined;
 
   useEffect(() => {
     if (authLoading || !companionId) return;
 
-    apiClient.get<RevenueStats>(`/api/v1/companions/${companionId}/stats`)
-      .then(data => setStats(data))
-      .catch(console.error);
+    let cancelled = false;
+    getRevenueStats(companionId)
+      .then((data) => {
+        if (!cancelled) {
+          setStats(data);
+          setError('');
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Không thể tải thống kê.');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [companionId, authLoading]);
 
   const statCards = [
@@ -31,6 +47,12 @@ export default function CompanionDashboardPage() {
         <h1 className="text-3xl font-black text-white">📊 Thống kê doanh thu</h1>
         <p className="text-gray-400 mt-1">Tổng quan hoạt động của bạn</p>
       </div>
+
+      {error && (
+        <div className="mb-6 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-red-400">
+          {error}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {statCards.map((card, i) => (

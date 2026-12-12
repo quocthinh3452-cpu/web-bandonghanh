@@ -54,10 +54,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     request.getRequestURI()
             );
 
-            response.sendError(
-                    HttpServletResponse.SC_UNAUTHORIZED,
-                    "Token đăng nhập không hợp lệ hoặc đã hết hạn."
-            );
+            writeUnauthorized(response, "Token đăng nhập không hợp lệ hoặc đã hết hạn.");
             return;
         }
 
@@ -68,20 +65,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         } catch (Exception e) {
             log.warn("Không thể đọc email từ JWT: {}", e.getMessage());
 
-            response.sendError(
-                    HttpServletResponse.SC_UNAUTHORIZED,
-                    "Token không có thông tin tài khoản."
-            );
+            writeUnauthorized(response, "Token không có thông tin tài khoản.");
             return;
         }
 
         if (email == null || email.isBlank()) {
             log.warn("JWT không chứa email.");
 
-            response.sendError(
-                    HttpServletResponse.SC_UNAUTHORIZED,
-                    "Token không có thông tin tài khoản."
-            );
+            writeUnauthorized(response, "Token không có thông tin tài khoản.");
             return;
         }
 
@@ -92,10 +83,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (user == null) {
                 log.warn("Không tìm thấy tài khoản tương ứng với JWT.");
 
-                response.sendError(
-                        HttpServletResponse.SC_UNAUTHORIZED,
-                        "Không tìm thấy tài khoản của token."
-                );
+                writeUnauthorized(response, "Không tìm thấy tài khoản của token.");
                 return;
             }
 
@@ -122,5 +110,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private void writeUnauthorized(HttpServletResponse response, String message) throws IOException {
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"message\":\"" + message.replace("\"", "\\\"") + "\"}");
     }
 }

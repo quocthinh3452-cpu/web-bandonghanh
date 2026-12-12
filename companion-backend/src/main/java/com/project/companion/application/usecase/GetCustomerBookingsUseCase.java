@@ -20,13 +20,21 @@ public class GetCustomerBookingsUseCase implements GetCustomerBookingsInPort {
         return bookingOutPort.findBookingsByCustomerId(customerId).stream()
                 .map(booking -> BookingHistoryResponse.builder()
                         .bookingId(booking.getId())
-                        .companionName(booking.getCompanion().getFullName())
+                        .companionName(
+                                booking.getCompanion() != null && booking.getCompanion().getFullName() != null
+                                        ? booking.getCompanion().getFullName()
+                                        : "Người đồng hành"
+                        )
                         .bookingDate(booking.getBookingDate())
                         .startTime(booking.getStartTime())
-                        .durationHours(booking.getDurationHours())
-                        .location(booking.getLocation())
-                        .totalPrice(booking.getTotalPrice())
-                        .status(booking.getStatus())
+                        .durationHours(booking.getDurationHours() != null ? booking.getDurationHours() : 1)
+                        .location(booking.getLocation() != null ? booking.getLocation() : "")
+                        .totalPrice(booking.getTotalPrice() != null ? booking.getTotalPrice() : 0L)
+                        .status(booking.getStatus() != null ? booking.getStatus() : (byte) 0)
+                        .paymentMethod(booking.getPaymentMethod() != null ? booking.getPaymentMethod() : "CASH")
+                        .paymentStatus(booking.getPaymentStatus() != null ? booking.getPaymentStatus() : (byte) 0)
+                        .transactionCode(booking.getTransactionCode())
+                        .paidAt(booking.getPaidAt())
                         .build())
                 .toList();
     }

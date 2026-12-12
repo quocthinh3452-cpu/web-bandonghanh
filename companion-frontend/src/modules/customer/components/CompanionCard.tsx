@@ -1,5 +1,13 @@
 import { Companion } from '../types/customer.types';
 import Link from 'next/link';
+import { API_BASE_URL } from '@/shared/lib/apiClient';
+
+function resolveAvatar(avatarUrl: string | undefined, fullName: string) {
+  if (!avatarUrl) {
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=random`;
+  }
+  return avatarUrl.startsWith('/uploads/') ? `${API_BASE_URL}${avatarUrl}` : avatarUrl;
+}
 
 export default function CompanionCard({ companion }: { companion: Companion }) {
   return (
@@ -8,7 +16,7 @@ export default function CompanionCard({ companion }: { companion: Companion }) {
       {/* Ảnh đại diện & Gradient Overlay */}
       <div className="h-64 relative overflow-hidden bg-[#111116]">
         <img 
-          src={companion.avatarUrl || `https://ui-avatars.com/api/?name=${companion.fullName}&background=random`} 
+          src={resolveAvatar(companion.avatarUrl, companion.fullName)} 
           alt={companion.fullName} 
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
         />

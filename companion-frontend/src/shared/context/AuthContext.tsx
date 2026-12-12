@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useSyncExternalStore, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 
 export interface AuthUser {
@@ -8,6 +8,12 @@ export interface AuthUser {
   fullName: string;
   email: string;
   role: string;
+}
+
+interface AuthSnapshot {
+  user: AuthUser | null;
+  token: string | null;
+  isHydrated: boolean;
 }
 
 interface AuthContextType {
@@ -20,21 +26,99 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const SERVER_SNAPSHOT: AuthSnapshot = {
+  user: null,
+  token: null,
+  isHydrated: false,
+};
+
+let cachedRawToken: string | null = null;
+let cachedRawUser: string | null = null;
+let cachedSnapshot: AuthSnapshot = {
+  user: null,
+  token: null,
+  isHydrated: true,
+};
+
+function getClientSnapshot(): AuthSnapshot {
+  if (typeof window === 'undefined') return SERVER_SNAPSHOT;
+  const rawToken = localStorage.getItem('t_companion_token');
+  const rawUser = localStorage.getItem('t_companion_user');
+
+  if (rawToken === cachedRawToken && rawUser === cachedRawUser) {
+    return cachedSnapshot;
+  }
+
+  cachedRawToken = rawToken;
+  cachedRawUser = rawUser;
+
+  if (!rawToken || !rawUser) {
+    cachedSnapshot = { user: null, token: null, isHydrated: true };
+    return cachedSnapshot;
+  }
+
+  try {
+    cachedSnapshot = {
+      user: JSON.parse(rawUser) as AuthUser,
+      token: rawToken,
+      isHydrated: true,
+    };
+  } catch {
+    cachedSnapshot = { user: null, token: null, isHydrated: true };
+  }
+
+  return cachedSnapshot;
+}
+
+function getServerSnapshot(): AuthSnapshot {
+  return SERVER_SNAPSHOT;
+}
+
+function subscribeAuth(onStoreChange: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  const handleStorage = (event: StorageEvent) => {
+    if (
+      event.key === 't_companion_token' ||
+      event.key === 't_companion_user' ||
+      event.key === null
+    ) {
+      onStoreChange();
+    }
+  };
+  const handleCustom = () => onStoreChange();
+
+  window.addEventListener('storage', handleStorage);
+  window.addEventListener('t_companion_auth_change', handleCustom);
+  return () => {
+    window.removeEventListener('storage', handleStorage);
+    window.removeEventListener('t_companion_auth_change', handleCustom);
+  };
+}
+
+function isJwtExpired(token: string): boolean {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return true;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(base64)) as { exp?: number };
+    if (typeof payload.exp !== 'number') return false;
+    return payload.exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const snapshot = useSyncExternalStore(subscribeAuth, getClientSnapshot, getServerSnapshot);
   const router = useRouter();
 
   useEffect(() => {
-    const savedToken = localStorage.getItem('t_companion_token');
-    const savedUser = localStorage.getItem('t_companion_user');
-    if (savedToken && savedUser) {
-      setToken(savedToken);
-      setUser(JSON.parse(savedUser));
+    if (snapshot.token && isJwtExpired(snapshot.token)) {
+      localStorage.removeItem('t_companion_token');
+      localStorage.removeItem('t_companion_user');
+      window.dispatchEvent(new Event('t_companion_auth_change'));
     }
-    setIsLoading(false);
-  }, []);
+  }, [snapshot.token]);
 
   const saveAuth = (data: AuthUser & { token: string }) => {
     const userInfo: AuthUser = {
@@ -45,20 +129,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
     localStorage.setItem('t_companion_token', data.token);
     localStorage.setItem('t_companion_user', JSON.stringify(userInfo));
-    setToken(data.token);
-    setUser(userInfo);
+    window.dispatchEvent(new Event('t_companion_auth_change'));
   };
 
   const logout = () => {
     localStorage.removeItem('t_companion_token');
     localStorage.removeItem('t_companion_user');
-    setToken(null);
-    setUser(null);
+    window.dispatchEvent(new Event('t_companion_auth_change'));
     router.push('/login');
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, saveAuth, logout }}>
+    <AuthContext.Provider
+      value={{
+        user: snapshot.user,
+        token: snapshot.token,
+        isLoading: !snapshot.isHydrated,
+        saveAuth,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

@@ -1,0 +1,2639 @@
+﻿
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\pom.xml ====================
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.1.1</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.project</groupId>
+	<artifactId>companion</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>companion</name>
+	<description/>
+	<url/>
+	<licenses>
+		<license/>
+	</licenses>
+	<developers>
+		<developer/>
+	</developers>
+	<scm>
+		<connection/>
+		<developerConnection/>
+		<tag/>
+		<url/>
+	</scm>
+	<properties>
+		<java.version>17</java.version>
+		<maven.compiler.source>17</maven.compiler.source>
+		<maven.compiler.target>17</maven.compiler.target>
+	</properties>
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.mysql</groupId>
+			<artifactId>mysql-connector-j</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- Spring Security -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+
+		<!-- JJWT 0.12.6 -->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-api</artifactId>
+			<version>0.12.6</version>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-impl</artifactId>
+			<version>0.12.6</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-jackson</artifactId>
+			<version>0.12.6</version>
+			<scope>runtime</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>default-compile</id>
+						<phase>compile</phase>
+						<goals>
+							<goal>compile</goal>
+						</goals>
+						<configuration>
+							<annotationProcessorPaths>
+								<path>
+									<groupId>org.projectlombok</groupId>
+									<artifactId>lombok</artifactId>
+								</path>
+							</annotationProcessorPaths>
+						</configuration>
+					</execution>
+					<execution>
+						<id>default-testCompile</id>
+						<phase>test-compile</phase>
+						<goals>
+							<goal>testCompile</goal>
+						</goals>
+						<configuration>
+							<annotationProcessorPaths>
+								<path>
+									<groupId>org.projectlombok</groupId>
+									<artifactId>lombok</artifactId>
+								</path>
+							</annotationProcessorPaths>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\CompanionApplication.java ====================
+package com.project.companion;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class CompanionApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(CompanionApplication.class, args);
+	}
+
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\port\in\CancelBookingInPort.java ====================
+package com.project.companion.application.port.in;
+
+public interface CancelBookingInPort {
+    String execute(Long bookingId);
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\port\in\CreateBookingInPort.java ====================
+package com.project.companion.application.port.in;
+
+import com.project.companion.presentation.dto.BookingRequest;
+
+public interface CreateBookingInPort {
+    String execute(BookingRequest request);
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\port\in\GetCompanionBookedSlotsInPort.java ====================
+package com.project.companion.application.port.in;
+
+import java.time.LocalDate;
+import java.util.List;
+
+public interface GetCompanionBookedSlotsInPort {
+    List<String> execute(Long companionId, LocalDate date);
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\port\in\GetCustomerBookingsInPort.java ====================
+package com.project.companion.application.port.in;
+import com.project.companion.presentation.dto.BookingHistoryResponse;
+import java.util.List;
+
+public interface GetCustomerBookingsInPort {
+    List<BookingHistoryResponse> execute(Long customerId);
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\port\in\LoginInPort.java ====================
+package com.project.companion.application.port.in;
+
+import com.project.companion.presentation.dto.AuthResponse;
+import com.project.companion.presentation.dto.LoginRequest;
+
+public interface LoginInPort {
+    AuthResponse execute(LoginRequest request);
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\port\in\PayBookingInPort.java ====================
+package com.project.companion.application.port.in;
+
+import com.project.companion.presentation.dto.PaymentResponse;
+
+public interface PayBookingInPort {
+    PaymentResponse execute(Long bookingId, Long customerId, String paymentMethod);
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\port\in\RegisterInPort.java ====================
+package com.project.companion.application.port.in;
+
+import com.project.companion.presentation.dto.AuthResponse;
+import com.project.companion.presentation.dto.RegisterRequest;
+
+public interface RegisterInPort {
+    AuthResponse execute(RegisterRequest request);
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\port\out\AuthOutPort.java ====================
+package com.project.companion.application.port.out;
+
+import com.project.companion.infrastructure.persistence.entity.UserEntity;
+
+import java.util.Optional;
+
+public interface AuthOutPort {
+    boolean existsByEmail(String email);
+    Optional<UserEntity> findByEmail(String email);
+    UserEntity saveUser(UserEntity user);
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\port\out\BookingOutPort.java ====================
+package com.project.companion.application.port.out;
+
+import com.project.companion.infrastructure.persistence.entity.BookingEntity;
+import com.project.companion.infrastructure.persistence.entity.UserEntity;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+public interface BookingOutPort {
+    Optional<UserEntity> findUserById(Long id);
+    void saveBooking(BookingEntity bookingEntity);
+    java.util.List<BookingEntity> findBookingsByCustomerId(Long customerId);
+
+    // Thêm mới cho tính năng Hủy lịch & Xem lịch trống
+    Optional<BookingEntity> findBookingById(Long bookingId);
+    List<BookingEntity> findActiveBookingsByCompanionAndDate(Long companionId, LocalDate date);
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\usecase\CancelBookingUseCase.java ====================
+package com.project.companion.application.usecase;
+
+import com.project.companion.application.port.in.CancelBookingInPort;
+import com.project.companion.application.port.out.BookingOutPort;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class CancelBookingUseCase implements CancelBookingInPort {
+
+    private final BookingOutPort bookingOutPort;
+
+    @Override
+    @Transactional
+    public String execute(Long bookingId) {
+        var booking = bookingOutPort.findBookingById(bookingId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn đặt lịch!"));
+
+        if (booking.getStatus() == null || booking.getStatus() != 0) {
+            throw new RuntimeException("Chỉ có thể hủy đơn đang ở trạng thái Chờ xác nhận!");
+        }
+
+        booking.setStatus((byte) 2); // 2 = Đã hủy
+        boolean refunded = false;
+        if (booking.getPaymentStatus() != null && booking.getPaymentStatus() == 1) {
+            booking.setPaymentStatus((byte) 2); // 2 = Đã hoàn tiền
+            refunded = true;
+        }
+        bookingOutPort.saveBooking(booking);
+        return refunded
+                ? "Đã hủy lịch đặt và hoàn tiền thành công!"
+                : "Đã hủy lịch đặt thành công!";
+    }
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\usecase\CreateBookingUseCase.java ====================
+package com.project.companion.application.usecase;
+
+import com.project.companion.application.port.in.CreateBookingInPort;
+import com.project.companion.application.port.out.BookingOutPort;
+import com.project.companion.infrastructure.persistence.entity.BookingEntity;
+import com.project.companion.infrastructure.persistence.entity.CompanionAvailableSlotEntity;
+import com.project.companion.infrastructure.persistence.repository.CompanionAvailableSlotRepository;
+import com.project.companion.infrastructure.persistence.repository.CompanionRepository;
+import com.project.companion.presentation.dto.BookingRequest;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class CreateBookingUseCase implements CreateBookingInPort {
+
+    private static final Set<String> ALLOWED_PAYMENT_METHODS = Set.of(
+            "BANK_TRANSFER", "MOMO", "VNPAY", "CASH"
+    );
+
+    private final BookingOutPort bookingOutPort;
+    private final CompanionAvailableSlotRepository companionAvailableSlotRepository;
+    private final CompanionRepository companionRepository;
+
+    @Override
+    @Transactional
+    public String execute(BookingRequest request) {
+        if (request.getBookingDate() == null || request.getStartTime() == null) {
+            throw new RuntimeException("Vui lòng chọn ngày và giờ đặt lịch!");
+        }
+        if (request.getBookingDate().isBefore(LocalDate.now())) {
+            throw new RuntimeException("Không thể đặt lịch cho ngày đã qua!");
+        }
+        if (request.getDurationHours() == null || request.getDurationHours() < 1 || request.getDurationHours() > 24) {
+            throw new RuntimeException("Thời lượng thuê phải từ 1 đến 24 giờ!");
+        }
+        if (request.getLocation() == null || request.getLocation().isBlank()) {
+            throw new RuntimeException("Vui lòng nhập địa điểm gặp mặt!");
+        }
+
+        LocalDateTime bookingStart = request.getBookingDate().atTime(request.getStartTime());
+        if (bookingStart.isBefore(LocalDateTime.now())) {
+            throw new RuntimeException("Không thể đặt lịch cho khung giờ đã qua!");
+        }
+        LocalDateTime bookingEnd = bookingStart.plusHours(request.getDurationHours());
+
+        var customer = bookingOutPort.findUserById(request.getCustomerId())
+                .orElseThrow(() -> new RuntimeException("Khách hàng không tồn tại"));
+        var companion = bookingOutPort.findUserById(request.getCompanionId())
+                .orElseThrow(() -> new RuntimeException("Người đồng hành không tồn tại"));
+
+        if (!"COMPANION".equalsIgnoreCase(companion.getRole())) {
+            throw new RuntimeException("Tài khoản được chọn không phải là người đồng hành!");
+        }
+        if (customer.getId().equals(companion.getId())) {
+            throw new RuntimeException("Bạn không thể tự đặt lịch cho chính mình!");
+        }
+
+        // Kiểm tra lịch rảnh của người đồng hành (nếu đã thiết lập)
+        List<CompanionAvailableSlotEntity> availableSlots =
+                companionAvailableSlotRepository.findAllByCompanionIdOrderByDayOfWeekAsc(companion.getId());
+
+        if (!availableSlots.isEmpty()) {
+            int dayOfWeek = request.getBookingDate().getDayOfWeek().getValue() % 7;
+            CompanionAvailableSlotEntity matchingSlot = availableSlots.stream()
+                    .filter(slot -> slot.getDayOfWeek() != null && slot.getDayOfWeek() == dayOfWeek)
+                    .findFirst()
+                    .orElseThrow(() -> new RuntimeException(
+                            "Người đồng hành không nhận lịch vào " + formatDayName(dayOfWeek) + "!"
+                    ));
+
+            LocalDateTime slotStart = request.getBookingDate().atTime(matchingSlot.getStartTime());
+            LocalDateTime slotEnd = request.getBookingDate().atTime(matchingSlot.getEndTime());
+
+            if (bookingStart.isBefore(slotStart) || bookingEnd.isAfter(slotEnd)) {
+                throw new RuntimeException(
+                        "Khung giờ đặt phải nằm trong lịch rảnh ("
+                                + matchingSlot.getStartTime().toString().substring(0, 5)
+                                + " - "
+                                + matchingSlot.getEndTime().toString().substring(0, 5)
+                                + ")!"
+                );
+            }
+        }
+
+        // Kiểm tra trùng lịch trong ngày đã chọn
+        var existingBookings = bookingOutPort.findActiveBookingsByCompanionAndDate(
+                request.getCompanionId(), request.getBookingDate()
+        );
+
+        for (BookingEntity existing : existingBookings) {
+            LocalDateTime existStart = existing.getBookingDate().atTime(existing.getStartTime());
+            int existHours = existing.getDurationHours() != null ? existing.getDurationHours() : 1;
+            LocalDateTime existEnd = existStart.plusHours(existHours);
+
+            if (bookingStart.isBefore(existEnd) && bookingEnd.isAfter(existStart)) {
+                throw new RuntimeException(
+                        "Khung giờ " + existing.getStartTime().toString().substring(0, 5)
+                                + " - " + existEnd.toLocalTime().toString().substring(0, 5)
+                                + " đã có người đặt!"
+                );
+            }
+        }
+
+        Long totalPrice = companionRepository.findById(companion.getId())
+                .map(profile -> profile.getPricePerHour() != null && profile.getPricePerHour() > 0
+                        ? profile.getPricePerHour().longValue() * request.getDurationHours()
+                        : null)
+                .orElse(null);
+
+        if (totalPrice == null) {
+            totalPrice = request.getTotalPrice() != null ? request.getTotalPrice() : 0L;
+        }
+
+        String paymentMethod = request.getPaymentMethod() != null && !request.getPaymentMethod().isBlank()
+                ? request.getPaymentMethod().trim().toUpperCase()
+                : "CASH";
+        if (!ALLOWED_PAYMENT_METHODS.contains(paymentMethod)) {
+            throw new RuntimeException("Phương thức thanh toán không hợp lệ!");
+        }
+
+        boolean paidOnlineNow = Boolean.TRUE.equals(request.getPaidNow()) && !"CASH".equals(paymentMethod);
+
+        BookingEntity booking = new BookingEntity();
+        booking.setCustomer(customer);
+        booking.setCompanion(companion);
+        booking.setBookingDate(request.getBookingDate());
+        booking.setStartTime(request.getStartTime());
+        booking.setDurationHours(request.getDurationHours());
+        booking.setLocation(request.getLocation().trim());
+        booking.setTotalPrice(totalPrice);
+        booking.setStatus((byte) 0);
+        booking.setPaymentMethod(paymentMethod);
+
+        if (paidOnlineNow) {
+            String txCode = "PAY-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+            booking.setPaymentStatus((byte) 1);
+            booking.setTransactionCode(txCode);
+            booking.setPaidAt(LocalDateTime.now());
+        } else {
+            booking.setPaymentStatus((byte) 0);
+        }
+
+        bookingOutPort.saveBooking(booking);
+        return paidOnlineNow
+                ? "Đặt lịch và thanh toán thành công! Chờ người đồng hành xác nhận."
+                : "Đặt lịch thành công! Chờ người đồng hành xác nhận.";
+    }
+
+    private String formatDayName(int dayOfWeek) {
+        return switch (dayOfWeek) {
+            case 0 -> "Chủ nhật";
+            case 1 -> "Thứ 2";
+            case 2 -> "Thứ 3";
+            case 3 -> "Thứ 4";
+            case 4 -> "Thứ 5";
+            case 5 -> "Thứ 6";
+            case 6 -> "Thứ 7";
+            default -> "ngày này";
+        };
+    }
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\usecase\GetCompanionBookedSlotsUseCase.java ====================
+package com.project.companion.application.usecase;
+
+import com.project.companion.application.port.in.GetCompanionBookedSlotsInPort;
+import com.project.companion.application.port.out.BookingOutPort;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class GetCompanionBookedSlotsUseCase implements GetCompanionBookedSlotsInPort {
+
+    private final BookingOutPort bookingOutPort;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<String> execute(Long companionId, LocalDate date) {
+        return bookingOutPort.findActiveBookingsByCompanionAndDate(companionId, date).stream()
+                .map(b -> {
+                    LocalTime start = b.getStartTime();
+                    LocalTime end = start.plusHours(b.getDurationHours());
+                    return start.toString().substring(0, 5) + " - " + end.toString().substring(0, 5);
+                })
+                .toList();
+    }
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\usecase\GetCompanionDetailUseCase.java ====================
+package com.project.companion.application.usecase;
+
+import com.project.companion.infrastructure.persistence.repository.CompanionRepository;
+import com.project.companion.presentation.dto.CompanionResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class GetCompanionDetailUseCase {
+
+    private final CompanionRepository companionRepository;
+    @Transactional(readOnly = true)
+    public CompanionResponse execute(Long id) {
+        var entity = companionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy người đồng hành"));
+        return CompanionResponse.builder()
+                .id(entity.getUserId())
+                .fullName(entity.getUser().getFullName())
+                .gender(entity.getGender())
+                .age(entity.getAge())
+                .location(entity.getLocation())
+                .pricePerHour(entity.getPricePerHour())
+                .description(entity.getDescription())
+                .avatarUrl(entity.getAvatarUrl())
+                .build();
+    }
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\usecase\GetCustomerBookingsUseCase.java ====================
+package com.project.companion.application.usecase;
+
+import com.project.companion.application.port.in.GetCustomerBookingsInPort;
+import com.project.companion.application.port.out.BookingOutPort;
+import com.project.companion.presentation.dto.BookingHistoryResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class GetCustomerBookingsUseCase implements GetCustomerBookingsInPort {
+
+    private final BookingOutPort bookingOutPort;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<BookingHistoryResponse> execute(Long customerId) {
+        return bookingOutPort.findBookingsByCustomerId(customerId).stream()
+                .map(booking -> BookingHistoryResponse.builder()
+                        .bookingId(booking.getId())
+                        .companionName(
+                                booking.getCompanion() != null && booking.getCompanion().getFullName() != null
+                                        ? booking.getCompanion().getFullName()
+                                        : "Người đồng hành"
+                        )
+                        .bookingDate(booking.getBookingDate())
+                        .startTime(booking.getStartTime())
+                        .durationHours(booking.getDurationHours() != null ? booking.getDurationHours() : 1)
+                        .location(booking.getLocation() != null ? booking.getLocation() : "")
+                        .totalPrice(booking.getTotalPrice() != null ? booking.getTotalPrice() : 0L)
+                        .status(booking.getStatus() != null ? booking.getStatus() : (byte) 0)
+                        .paymentMethod(booking.getPaymentMethod() != null ? booking.getPaymentMethod() : "CASH")
+                        .paymentStatus(booking.getPaymentStatus() != null ? booking.getPaymentStatus() : (byte) 0)
+                        .transactionCode(booking.getTransactionCode())
+                        .paidAt(booking.getPaidAt())
+                        .build())
+                .toList();
+    }
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\usecase\LoginUseCase.java ====================
+package com.project.companion.application.usecase;
+
+import com.project.companion.application.port.in.LoginInPort;
+import com.project.companion.application.port.out.AuthOutPort;
+import com.project.companion.infrastructure.security.JwtService;
+import com.project.companion.presentation.dto.AuthResponse;
+import com.project.companion.presentation.dto.LoginRequest;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class LoginUseCase implements LoginInPort {
+
+    private final AuthOutPort authOutPort;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+
+    @Override
+    public AuthResponse execute(LoginRequest request) {
+        var user = authOutPort.findByEmail(request.getEmail())
+                .orElseThrow(() -> new RuntimeException("Email hoặc mật khẩu không chính xác!"));
+
+        String storedPassword = user.getPassword();
+        boolean isValidPassword = storedPassword != null && (
+                storedPassword.startsWith("$2")
+                        ? passwordEncoder.matches(request.getPassword(), storedPassword)
+                        : storedPassword.equals(request.getPassword())
+        );
+
+        if (!isValidPassword) {
+            throw new RuntimeException("Email hoặc mật khẩu không chính xác!");
+        }
+
+        String token = jwtService.generateToken(user);
+
+        return AuthResponse.builder()
+                .token(token)
+                .userId(user.getId())
+                .fullName(user.getFullName())
+                .email(user.getEmail())
+                .role(user.getRole())
+                .build();
+    }
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\usecase\PayBookingUseCase.java ====================
+package com.project.companion.application.usecase;
+
+import com.project.companion.application.port.in.PayBookingInPort;
+import com.project.companion.application.port.out.BookingOutPort;
+import com.project.companion.presentation.dto.PaymentResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.Set;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class PayBookingUseCase implements PayBookingInPort {
+
+    private static final Set<String> ONLINE_METHODS = Set.of("BANK_TRANSFER", "MOMO", "VNPAY");
+
+    private final BookingOutPort bookingOutPort;
+
+    @Override
+    @Transactional
+    public PaymentResponse execute(Long bookingId, Long customerId, String paymentMethod) {
+        var booking = bookingOutPort.findBookingById(bookingId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn đặt lịch!"));
+
+        if (customerId != null
+                && (booking.getCustomer() == null || !booking.getCustomer().getId().equals(customerId))) {
+            throw new RuntimeException("Bạn không có quyền thanh toán đơn đặt lịch này!");
+        }
+
+        if (booking.getStatus() != null && booking.getStatus() == 2) {
+            throw new RuntimeException("Không thể thanh toán đơn đặt lịch đã bị hủy!");
+        }
+
+        if (booking.getPaymentStatus() != null && booking.getPaymentStatus() == 1) {
+            throw new RuntimeException("Đơn đặt lịch này đã được thanh toán trước đó!");
+        }
+
+        String normalizedMethod = paymentMethod != null && !paymentMethod.isBlank()
+                ? paymentMethod.trim().toUpperCase()
+                : "BANK_TRANSFER";
+
+        if (!ONLINE_METHODS.contains(normalizedMethod)) {
+            throw new RuntimeException("Phương thức thanh toán trực tuyến không hợp lệ!");
+        }
+
+        String txCode = "PAY-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        LocalDateTime now = LocalDateTime.now();
+
+        booking.setPaymentMethod(normalizedMethod);
+        booking.setPaymentStatus((byte) 1);
+        booking.setTransactionCode(txCode);
+        booking.setPaidAt(now);
+        bookingOutPort.saveBooking(booking);
+
+        return PaymentResponse.builder()
+                .bookingId(booking.getId())
+                .paymentMethod(normalizedMethod)
+                .paymentStatus((byte) 1)
+                .transactionCode(txCode)
+                .paidAt(now)
+                .message("Thanh toán thành công! Mã giao dịch: " + txCode)
+                .build();
+    }
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\usecase\RegisterUseCase.java ====================
+package com.project.companion.application.usecase;
+
+import com.project.companion.application.port.in.RegisterInPort;
+import com.project.companion.application.port.out.AuthOutPort;
+import com.project.companion.infrastructure.persistence.entity.CompanionProfileEntity;
+import com.project.companion.infrastructure.persistence.entity.UserEntity;
+import com.project.companion.infrastructure.persistence.repository.CompanionRepository;
+import com.project.companion.infrastructure.security.JwtService;
+import com.project.companion.presentation.dto.AuthResponse;
+import com.project.companion.presentation.dto.RegisterRequest;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
+@Service
+@RequiredArgsConstructor
+public class RegisterUseCase implements RegisterInPort {
+
+    private final AuthOutPort authOutPort;
+    private final CompanionRepository companionRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+
+    @Override
+    @Transactional
+    public AuthResponse execute(RegisterRequest request) {
+        if (authOutPort.existsByEmail(request.getEmail())) {
+            throw new RuntimeException("Email này đã được sử dụng!");
+        }
+
+        String role = request.getRole() != null ? request.getRole().toUpperCase() : "CUSTOMER";
+        String gender = request.getGender() != null ? request.getGender() : "Nam";
+        int age = request.getAge() != null ? request.getAge() : 22;
+        String location = request.getLocation() != null && !request.getLocation().isBlank()
+                ? request.getLocation()
+                : "Hồ Chí Minh";
+        long pricePerHour = request.getPricePerHour() != null && request.getPricePerHour() > 0
+                ? request.getPricePerHour()
+                : 200000L;
+
+        UserEntity user = new UserEntity();
+        user.setFullName(request.getFullName());
+        user.setEmail(request.getEmail());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setRole(role);
+        user.setStatus((byte) 1);
+        user.setGender(gender);
+        user.setAge(age);
+        user.setLocation(location);
+        user.setPricePerHour(pricePerHour);
+
+        UserEntity savedUser = authOutPort.saveUser(user);
+
+        if ("COMPANION".equalsIgnoreCase(savedUser.getRole())) {
+            CompanionProfileEntity profile = new CompanionProfileEntity();
+            profile.setUser(savedUser);
+            profile.setGender("Nữ".equalsIgnoreCase(gender) ? (byte) 0 : (byte) 1);
+            profile.setAge(age);
+            profile.setLocation(location);
+            profile.setPricePerHour((int) pricePerHour);
+            profile.setDescription("");
+            String encodedName = URLEncoder.encode(savedUser.getFullName(), StandardCharsets.UTF_8);
+            profile.setAvatarUrl("https://ui-avatars.com/api/?name=" + encodedName + "&background=random&size=256");
+            companionRepository.save(profile);
+        }
+
+        String token = jwtService.generateToken(savedUser);
+
+        return AuthResponse.builder()
+                .token(token)
+                .userId(savedUser.getId())
+                .fullName(savedUser.getFullName())
+                .email(savedUser.getEmail())
+                .role(savedUser.getRole())
+                .build();
+    }
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\application\usecase\SearchCompanionUseCase.java ====================
+package com.project.companion.application.usecase;
+
+import com.project.companion.infrastructure.persistence.repository.CompanionRepository;
+import com.project.companion.presentation.dto.CompanionResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class SearchCompanionUseCase {
+
+    private final CompanionRepository companionRepository;
+
+    @Transactional(readOnly = true)
+    public List<CompanionResponse> execute(String location, Byte gender, Integer maxPrice) {
+        // Lấy từ DB
+        var entities = companionRepository.searchCompanions(location, gender, maxPrice);
+
+        // Map sang DTO để trả về Frontend
+        return entities.stream().map(entity -> CompanionResponse.builder()
+                .id(entity.getUserId())
+                .fullName(entity.getUser().getFullName())
+                .gender(entity.getGender())
+                .age(entity.getAge())
+                .location(entity.getLocation())
+                .pricePerHour(entity.getPricePerHour())
+                .description(entity.getDescription())
+                .avatarUrl(entity.getAvatarUrl())
+                .build()
+        ).collect(Collectors.toList());
+    }
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\infrastructure\config\SecurityConfig.java ====================
+
+package com.project.companion.infrastructure.config;
+
+import com.project.companion.infrastructure.security.JwtAuthenticationFilter;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
+
+@Configuration
+@EnableWebSecurity
+@RequiredArgsConstructor
+public class SecurityConfig {
+
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write("{\"message\":\"Vui lòng đăng nhập lại.\"}");
+                        })
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write("{\"message\":\"Bạn không có quyền truy cập chức năng này.\"}");
+                        })
+                )
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                        // Cho phép đăng nhập và đăng ký không cần JWT
+                        .requestMatchers("/api/v1/auth/**").permitAll()
+
+                        // Cho phép truy cập trang chủ, ảnh tải lên và lỗi
+                        .requestMatchers("/", "/error").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
+
+                        // Cho phép khách xem danh sách companion
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/customers/companions/**"
+                        ).permitAll()
+
+                        // Các API còn lại bắt buộc đăng nhập
+                        .anyRequest().authenticated()
+                )
+                .addFilterBefore(
+                        jwtAuthenticationFilter,
+                        UsernamePasswordAuthenticationFilter.class
+                );
+
+        return http.build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+
+        config.setAllowedOrigins(List.of("http://localhost:3000"));
+        config.setAllowedMethods(
+                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
+        );
+        config.setAllowedHeaders(List.of("*"));
+        config.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
+
+        source.registerCorsConfiguration("/**", config);
+
+        return source;
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\infrastructure\config\WebConfig.java ====================
+package com.project.companion.infrastructure.config;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+@Configuration
+public class WebConfig implements WebMvcConfigurer {
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        Path uploadDir = Paths.get("uploads").toAbsolutePath().normalize();
+        String location = uploadDir.toUri().toString();
+        if (!location.endsWith("/")) {
+            location = location + "/";
+        }
+        registry.addResourceHandler("/uploads/**")
+                .addResourceLocations(location);
+    }
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\infrastructure\persistence\AuthPersistenceAdapter.java ====================
+package com.project.companion.infrastructure.persistence;
+
+import com.project.companion.application.port.out.AuthOutPort;
+import com.project.companion.infrastructure.persistence.entity.UserEntity;
+import com.project.companion.infrastructure.persistence.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+import java.util.Optional;
+
+@Component
+@RequiredArgsConstructor
+public class AuthPersistenceAdapter implements AuthOutPort {
+
+    private final UserRepository userRepository;
+
+    @Override
+    public boolean existsByEmail(String email) {
+        return userRepository.existsByEmail(email);
+    }
+
+    @Override
+    public Optional<UserEntity> findByEmail(String email) {
+        return userRepository.findByEmail(email);
+    }
+
+    @Override
+    public UserEntity saveUser(UserEntity user) {
+        return userRepository.save(user);
+    }
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\infrastructure\persistence\BookingPersistenceAdapter.java ====================
+package com.project.companion.infrastructure.persistence;
+
+import com.project.companion.application.port.out.BookingOutPort;
+import com.project.companion.infrastructure.persistence.entity.BookingEntity;
+import com.project.companion.infrastructure.persistence.entity.UserEntity;
+import com.project.companion.infrastructure.persistence.repository.BookingRepository;
+import com.project.companion.infrastructure.persistence.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+@Component
+@RequiredArgsConstructor
+public class BookingPersistenceAdapter implements BookingOutPort {
+
+    private final BookingRepository bookingRepository;
+    private final UserRepository userRepository;
+
+    @Override
+    public Optional<UserEntity> findUserById(Long id) {
+        return userRepository.findById(id);
+    }
+
+    @Override
+    public void saveBooking(BookingEntity bookingEntity) {
+        bookingRepository.save(bookingEntity);
+    }
+
+    @Override
+    public java.util.List<BookingEntity> findBookingsByCustomerId(Long customerId) {
+        return bookingRepository.findByCustomerIdWithCompanion(customerId);
+    }
+    @Override
+    public Optional<BookingEntity> findBookingById(Long bookingId) {
+        return bookingRepository.findById(bookingId);
+    }
+
+    @Override
+    public List<BookingEntity> findActiveBookingsByCompanionAndDate(Long companionId, LocalDate date) {
+        return bookingRepository.findByCompanionIdAndBookingDateAndStatusIn(
+                companionId, date, List.of((byte) 0, (byte) 1)
+        );
+    }
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\infrastructure\persistence\entity\BookingEntity.java ====================
+package com.project.companion.infrastructure.persistence.entity;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
+@Data
+@Entity
+@Table(name = "bookings")
+public class BookingEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", referencedColumnName = "id")
+    private UserEntity customer;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "companion_id", referencedColumnName = "id")
+    private UserEntity companion;
+
+    private LocalDate bookingDate;
+    private LocalTime startTime;
+    private Integer durationHours;
+    private String location;
+    private Long totalPrice;
+    private Byte status;
+
+    @Column(name = "payment_method", length = 30)
+    private String paymentMethod;
+
+    @Column(name = "payment_status")
+    private Byte paymentStatus = 0; // 0: Chưa thanh toán, 1: Đã thanh toán, 2: Đã hoàn tiền
+
+    @Column(name = "transaction_code", length = 60)
+    private String transactionCode;
+
+    @Column(name = "paid_at")
+    private LocalDateTime paidAt;
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\infrastructure\persistence\entity\CompanionAvailableSlotEntity.java ====================
+package com.project.companion.infrastructure.persistence.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalTime;
+
+@Entity
+@Table(name = "companion_available_slots")
+@Getter
+@Setter
+@NoArgsConstructor
+public class CompanionAvailableSlotEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "companion_id", nullable = false)
+    private Long companionId;
+
+    @Column(name = "day_of_week", nullable = false)
+    private Integer dayOfWeek;
+
+    @Column(name = "start_time", nullable = false)
+    private LocalTime startTime;
+
+    @Column(name = "end_time", nullable = false)
+    private LocalTime endTime;
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\infrastructure\persistence\entity\CompanionProfileEntity.java ====================
+package com.project.companion.infrastructure.persistence.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+@Entity
+@Table(name = "companion_profiles")
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor
+public class CompanionProfileEntity {
+    @Id
+    private Long userId;
+
+    private Byte gender; // 0: Nữ, 1: Nam
+    private Integer age;
+    private String location;
+    private Integer pricePerHour;
+    @Column(length = 1000)
+    private String description;
+    @Column(length = 500)
+    private String avatarUrl;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @MapsId
+    @JoinColumn(name = "user_id")
+    private UserEntity user;
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\infrastructure\persistence\entity\UserEntity.java ====================
+package com.project.companion.infrastructure.persistence.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Entity
+@Table(name = "users")
+@Getter
+@Setter
+public class UserEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "full_name", nullable = false)
+    private String fullName;
+
+    @Column(unique = true, length = 150)
+    private String email;
+
+    @Column(name = "password_hash", nullable = false)
+    private String password;
+
+    @Column(length = 20)
+    private String phone;
+    @Column(length = 50)
+    private String role; // "CUSTOMER" hoặc "COMPANION"
+
+    private Byte status = 1; // 1: Hoạt động, 0: Khóa (khớp với điều kiện u.status = 1)
+
+    @Column(length = 20)
+    private String gender;
+
+    private Integer age;
+
+    @Column(length = 100)
+    private String location;
+
+    @Column(name = "price_per_hour")
+    private Long pricePerHour;
+
+    @Column(columnDefinition = "TEXT")
+    private String bio;
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\infrastructure\persistence\repository\BookingRepository.java ====================
+package com.project.companion.infrastructure.persistence.repository;
+
+import com.project.companion.infrastructure.persistence.entity.BookingEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Repository
+public interface BookingRepository extends JpaRepository<BookingEntity, Long> {
+    List<BookingEntity> findByCustomerIdOrderByBookingDateDesc(Long customerId);
+
+    List<BookingEntity> findByCompanionIdOrderByBookingDateDesc(Long companionId);
+
+    @Query("SELECT b FROM BookingEntity b LEFT JOIN FETCH b.companion " +
+            "WHERE b.customer.id = :customerId " +
+            "ORDER BY b.bookingDate DESC, b.startTime DESC, b.id DESC")
+    List<BookingEntity> findByCustomerIdWithCompanion(@Param("customerId") Long customerId);
+
+    @Query("SELECT b FROM BookingEntity b LEFT JOIN FETCH b.customer " +
+            "WHERE b.companion.id = :companionId " +
+            "ORDER BY b.bookingDate DESC, b.startTime DESC, b.id DESC")
+    List<BookingEntity> findByCompanionIdWithCustomer(@Param("companionId") Long companionId);
+
+    // Lấy các lịch đang chờ duyệt (0) hoặc đã xác nhận (1) của người đồng hành trong ngày
+    List<BookingEntity> findByCompanionIdAndBookingDateAndStatusIn(
+            Long companionId, LocalDate bookingDate, List<Byte> statuses
+    );
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\infrastructure\persistence\repository\CompanionAvailableSlotRepository.java ====================
+package com.project.companion.infrastructure.persistence.repository;
+
+import com.project.companion.infrastructure.persistence.entity.CompanionAvailableSlotEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface CompanionAvailableSlotRepository extends JpaRepository<CompanionAvailableSlotEntity, Long> {
+    List<CompanionAvailableSlotEntity> findAllByCompanionIdOrderByDayOfWeekAsc(Long companionId);
+    void deleteAllByCompanionId(Long companionId);
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\infrastructure\persistence\repository\CompanionRepository.java ====================
+package com.project.companion.infrastructure.persistence.repository;
+
+import com.project.companion.infrastructure.persistence.entity.CompanionProfileEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface CompanionRepository extends JpaRepository<CompanionProfileEntity, Long> {
+
+    // Câu truy vấn tìm kiếm có bộ lọc (location, gender)
+    @Query("SELECT c FROM CompanionProfileEntity c JOIN FETCH c.user u " +
+            "WHERE u.status = 1 " +
+            "AND (:location IS NULL OR c.location = :location) " +
+            "AND (:gender IS NULL OR c.gender = :gender) " +
+            "AND (:maxPrice IS NULL OR c.pricePerHour <= :maxPrice)")
+    List<CompanionProfileEntity> searchCompanions(String location, Byte gender, Integer maxPrice);
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\infrastructure\persistence\repository\UserRepository.java ====================
+package com.project.companion.infrastructure.persistence.repository;
+
+import com.project.companion.infrastructure.persistence.entity.UserEntity; // IMPORT ĐÚNG ĐƯỜNG DẪN NÀY
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+
+@Repository
+public interface UserRepository extends JpaRepository<UserEntity, Long> {
+    Optional<UserEntity> findByEmail(String email);
+    boolean existsByEmail(String email);
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\infrastructure\security\JwtAuthenticationFilter.java ====================
+
+package com.project.companion.infrastructure.security;
+
+import com.project.companion.application.port.out.AuthOutPort;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+import java.util.List;
+
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private final JwtService jwtService;
+    private final AuthOutPort authOutPort;
+
+    // Bỏ qua JWT filter đối với các API đăng nhập, đăng ký
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getServletPath();
+        return path.startsWith("/api/v1/auth/");
+    }
+
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain
+    ) throws ServletException, IOException {
+
+        String authHeader = request.getHeader("Authorization");
+
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        String token = authHeader.substring(7).trim();
+
+        if (token.isEmpty() || !jwtService.isTokenValid(token)) {
+            log.warn(
+                    "JWT không hợp lệ tại endpoint: {}",
+                    request.getRequestURI()
+            );
+
+            writeUnauthorized(response, "Token đăng nhập không hợp lệ hoặc đã hết hạn.");
+            return;
+        }
+
+        String email;
+
+        try {
+            email = jwtService.extractEmail(token);
+        } catch (Exception e) {
+            log.warn("Không thể đọc email từ JWT: {}", e.getMessage());
+
+            writeUnauthorized(response, "Token không có thông tin tài khoản.");
+            return;
+        }
+
+        if (email == null || email.isBlank()) {
+            log.warn("JWT không chứa email.");
+
+            writeUnauthorized(response, "Token không có thông tin tài khoản.");
+            return;
+        }
+
+        if (SecurityContextHolder.getContext().getAuthentication() == null) {
+
+            var user = authOutPort.findByEmail(email).orElse(null);
+
+            if (user == null) {
+                log.warn("Không tìm thấy tài khoản tương ứng với JWT.");
+
+                writeUnauthorized(response, "Không tìm thấy tài khoản của token.");
+                return;
+            }
+
+            var authorities = List.of(
+                    new SimpleGrantedAuthority("ROLE_" + user.getRole())
+            );
+
+            var authToken =
+                    new UsernamePasswordAuthenticationToken(
+                            user,
+                            null,
+                            authorities
+                    );
+
+            SecurityContextHolder.getContext()
+                    .setAuthentication(authToken);
+
+            log.info(
+                    "JWT xác thực thành công. URL: {}, User ID: {}, Role: {}",
+                    request.getRequestURI(),
+                    user.getId(),
+                    user.getRole()
+            );
+        }
+
+        filterChain.doFilter(request, response);
+    }
+
+    private void writeUnauthorized(HttpServletResponse response, String message) throws IOException {
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"message\":\"" + message.replace("\"", "\\\"") + "\"}");
+    }
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\infrastructure\security\JwtService.java ====================
+
+package com.project.companion.infrastructure.security;
+
+import com.project.companion.infrastructure.persistence.entity.UserEntity;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
+import java.util.Date;
+
+@Service
+@Slf4j
+public class JwtService {
+
+    private static final String SECRET_KEY =
+            "TCompanionSuperSecretKeyForJwtAuthentication2026!";
+
+    private static final long EXPIRATION_MS =
+            1000L * 60 * 60 * 24 * 7;
+
+    private SecretKey getSigningKey() {
+        return Keys.hmacShaKeyFor(
+                SECRET_KEY.getBytes(StandardCharsets.UTF_8)
+        );
+    }
+
+    public String generateToken(UserEntity user) {
+        return Jwts.builder()
+                .subject(user.getEmail())
+                .claim("userId", user.getId())
+                .claim("role", user.getRole())
+                .issuedAt(new Date())
+                .expiration(new Date(
+                        System.currentTimeMillis() + EXPIRATION_MS
+                ))
+                .signWith(getSigningKey())
+                .compact();
+    }
+
+    public String extractEmail(String token) {
+        return extractAllClaims(token).getSubject();
+    }
+
+    public boolean isTokenValid(String token) {
+        try {
+            Claims claims = extractAllClaims(token);
+
+            if (claims.getExpiration() == null) {
+                log.warn("JWT không có thời gian hết hạn.");
+                return false;
+            }
+
+            boolean valid = claims.getExpiration().after(new Date());
+
+            if (!valid) {
+                log.warn("JWT đã hết hạn.");
+            }
+
+            return valid;
+
+        } catch (Exception e) {
+            log.warn(
+                    "JWT validation failed: {} - {}",
+                    e.getClass().getSimpleName(),
+                    e.getMessage()
+            );
+            return false;
+        }
+    }
+
+    private Claims extractAllClaims(String token) {
+        return Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+    }
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\presentation\controller\AuthController.java ====================
+package com.project.companion.presentation.controller;
+
+import com.project.companion.application.port.in.LoginInPort;
+import com.project.companion.application.port.in.RegisterInPort;
+import com.project.companion.presentation.dto.LoginRequest;
+import com.project.companion.presentation.dto.RegisterRequest;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/auth")
+@RequiredArgsConstructor
+public class AuthController {
+
+    private final RegisterInPort registerInPort;
+    private final LoginInPort loginInPort;
+
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
+        try {
+            return ResponseEntity.ok(registerInPort.execute(request));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+        try {
+            return ResponseEntity.ok(loginInPort.execute(request));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\presentation\controller\CompanionController.java ====================
+package com.project.companion.presentation.controller;
+
+import com.project.companion.infrastructure.persistence.entity.BookingEntity;
+import com.project.companion.infrastructure.persistence.entity.CompanionAvailableSlotEntity;
+import com.project.companion.infrastructure.persistence.entity.CompanionProfileEntity;
+import com.project.companion.infrastructure.persistence.entity.UserEntity;
+import com.project.companion.infrastructure.persistence.repository.BookingRepository;
+import com.project.companion.infrastructure.persistence.repository.CompanionAvailableSlotRepository;
+import com.project.companion.infrastructure.persistence.repository.CompanionRepository;
+import com.project.companion.infrastructure.persistence.repository.UserRepository;
+import com.project.companion.presentation.dto.AvailableSlotRequest;
+import com.project.companion.presentation.dto.CompanionBookingResponse;
+import com.project.companion.presentation.dto.CompanionProfileResponse;
+import com.project.companion.presentation.dto.CompanionProfileUpdateRequest;
+import com.project.companion.presentation.dto.CompanionStatsResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/v1/companions")
+@RequiredArgsConstructor
+@CrossOrigin(origins = "http://localhost:3000")
+public class CompanionController {
+
+    private static final Set<String> ALLOWED_IMAGE_EXTENSIONS = Set.of(
+            "jpg", "jpeg", "png", "webp", "gif", "jfif"
+    );
+
+    private static final Set<String> ALLOWED_IMAGE_TYPES = Set.of(
+            "image/jpeg",
+            "image/jpg",
+            "image/png",
+            "image/webp",
+            "image/gif"
+    );
+
+    private static final long MAX_AVATAR_BYTES = 5L * 1024 * 1024;
+
+    private final CompanionRepository companionRepository;
+    private final CompanionAvailableSlotRepository slotRepository;
+    private final UserRepository userRepository;
+    private final BookingRepository bookingRepository;
+
+    // Kiểm tra tài khoản người đồng hành
+    private UserEntity requireCompanion(
+            Long companionId,
+            Authentication authentication
+    ) {
+        if (authentication == null
+                || !(authentication.getPrincipal() instanceof UserEntity currentUser)) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Vui lòng đăng nhập lại."
+            );
+        }
+
+        if (!"COMPANION".equalsIgnoreCase(currentUser.getRole())) {
+            throw new AccessDeniedException(
+                    "Tài khoản không có quyền người đồng hành."
+            );
+        }
+
+        if (companionId != null && !currentUser.getId().equals(companionId)) {
+            throw new AccessDeniedException(
+                    "Bạn chỉ được truy cập dữ liệu của chính mình."
+            );
+        }
+
+        return currentUser;
+    }
+
+    private UserEntity loadManagedUser(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Không tìm thấy tài khoản người dùng."
+                ));
+    }
+
+    private CompanionProfileEntity getOrCreateProfile(UserEntity managedUser) {
+        return companionRepository.findById(managedUser.getId())
+                .orElseGet(() -> {
+                    CompanionProfileEntity created = new CompanionProfileEntity();
+                    created.setUser(managedUser);
+                    created.setGender("Nữ".equalsIgnoreCase(managedUser.getGender()) ? (byte) 0 : (byte) 1);
+                    created.setAge(managedUser.getAge() != null ? managedUser.getAge() : 22);
+                    created.setLocation(managedUser.getLocation() != null ? managedUser.getLocation() : "Hồ Chí Minh");
+                    created.setPricePerHour(
+                            managedUser.getPricePerHour() != null && managedUser.getPricePerHour() > 0
+                                    ? managedUser.getPricePerHour().intValue()
+                                    : 200000
+                    );
+                    created.setDescription(managedUser.getBio() != null ? managedUser.getBio() : "");
+                    return companionRepository.save(created);
+                });
+    }
+
+    // ==============================
+    // 1. LẤY HỒ SƠ NGƯỜI ĐỒNG HÀNH
+    // ==============================
+
+    @GetMapping("/{companionId}/profile")
+    @Transactional
+    public CompanionProfileResponse getProfile(
+            @PathVariable Long companionId,
+            Authentication authentication
+    ) {
+        requireCompanion(companionId, authentication);
+        UserEntity user = loadManagedUser(companionId);
+        CompanionProfileEntity profile = getOrCreateProfile(user);
+        return toResponse(user, profile);
+    }
+
+    // ==============================
+    // 2. CẬP NHẬT HỒ SƠ (JSON)
+    // ==============================
+
+    @PutMapping(value = "/{companionId}/profile", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional
+    public ResponseEntity<String> updateProfile(
+            @PathVariable Long companionId,
+            @RequestBody CompanionProfileUpdateRequest request,
+            Authentication authentication
+    ) {
+        requireCompanion(companionId, authentication);
+        UserEntity user = loadManagedUser(companionId);
+        CompanionProfileEntity profile = getOrCreateProfile(user);
+
+        applyProfileUpdate(user, profile, request);
+        if (request.getAvatarUrl() != null && !request.getAvatarUrl().isBlank()) {
+            profile.setAvatarUrl(request.getAvatarUrl().trim());
+        }
+
+        userRepository.save(user);
+        companionRepository.save(profile);
+
+        return ResponseEntity.ok("Đã lưu thông tin hồ sơ.");
+    }
+
+    // ==============================
+    // 2A. CẬP NHẬT HỒ SƠ KÈM FILE ẢNH (MULTIPART)
+    // ==============================
+
+    @PutMapping(value = "/{companionId}/profile", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Transactional
+    public ResponseEntity<String> updateProfileWithFile(
+            @PathVariable Long companionId,
+            @RequestParam("fullName") String fullName,
+            @RequestParam(value = "phone", required = false) String phone,
+            @RequestParam(value = "gender", required = false) Byte gender,
+            @RequestParam(value = "age", required = false) Integer age,
+            @RequestParam(value = "location", required = false) String location,
+            @RequestParam("pricePerHour") Integer pricePerHour,
+            @RequestParam(value = "description", required = false) String description,
+            @RequestParam(value = "file", required = false) MultipartFile file,
+            Authentication authentication
+    ) {
+        requireCompanion(companionId, authentication);
+        UserEntity user = loadManagedUser(companionId);
+        CompanionProfileEntity profile = getOrCreateProfile(user);
+
+        CompanionProfileUpdateRequest request = new CompanionProfileUpdateRequest();
+        request.setFullName(fullName);
+        request.setPhone(phone);
+        request.setGender(gender);
+        request.setAge(age);
+        request.setLocation(location);
+        request.setPricePerHour(pricePerHour);
+        request.setDescription(description);
+
+        applyProfileUpdate(user, profile, request);
+
+        if (file != null && !file.isEmpty()) {
+            saveAvatarFile(companionId, file, profile);
+        }
+
+        userRepository.save(user);
+        companionRepository.save(profile);
+
+        return ResponseEntity.ok("Đã lưu thông tin hồ sơ.");
+    }
+
+    private void applyProfileUpdate(
+            UserEntity user,
+            CompanionProfileEntity profile,
+            CompanionProfileUpdateRequest request
+    ) {
+        if (request.getFullName() == null || request.getFullName().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Tên hiển thị không được để trống."
+            );
+        }
+
+        if (request.getPricePerHour() == null || request.getPricePerHour() <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Giá mỗi giờ phải lớn hơn 0."
+            );
+        }
+
+        user.setFullName(request.getFullName().trim());
+        user.setPricePerHour(request.getPricePerHour().longValue());
+        user.setBio(request.getDescription());
+
+        if (request.getPhone() != null) {
+            String trimmedPhone = request.getPhone().trim();
+            if (!trimmedPhone.isEmpty() && !trimmedPhone.matches("^[0-9+\\-\\s]{8,15}$")) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Số điện thoại không hợp lệ (8-15 chữ số)."
+                );
+            }
+            user.setPhone(trimmedPhone.isEmpty() ? null : trimmedPhone);
+        }
+
+        if (request.getGender() != null) {
+            if (request.getGender() != 0 && request.getGender() != 1) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Giới tính không hợp lệ (0: Nữ, 1: Nam)."
+                );
+            }
+            profile.setGender(request.getGender());
+            user.setGender(request.getGender() == 0 ? "Nữ" : "Nam");
+        }
+
+        if (request.getAge() != null) {
+            if (request.getAge() < 18 || request.getAge() > 100) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Tuổi phải từ 18 đến 100."
+                );
+            }
+            profile.setAge(request.getAge());
+            user.setAge(request.getAge());
+        }
+
+        if (request.getLocation() != null) {
+            String trimmedLocation = request.getLocation().trim();
+            if (trimmedLocation.isEmpty()) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Khu vực không được để trống."
+                );
+            }
+            profile.setLocation(trimmedLocation);
+            user.setLocation(trimmedLocation);
+        }
+
+        profile.setPricePerHour(request.getPricePerHour());
+        profile.setDescription(request.getDescription());
+    }
+
+    // ==============================
+    // 2B. TẢI LÊN ẢNH ĐẠI DIỆN (FILE)
+    // ==============================
+
+    @RequestMapping(
+            value = "/{companionId}/avatar",
+            method = {RequestMethod.POST, RequestMethod.PUT},
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    @Transactional
+    public ResponseEntity<Map<String, String>> uploadAvatar(
+            @PathVariable Long companionId,
+            @RequestParam("file") MultipartFile file,
+            Authentication authentication
+    ) {
+        requireCompanion(companionId, authentication);
+
+        UserEntity user = loadManagedUser(companionId);
+        CompanionProfileEntity profile = getOrCreateProfile(user);
+        String avatarUrl = saveAvatarFile(companionId, file, profile);
+        companionRepository.save(profile);
+
+        return ResponseEntity.ok(Map.of("avatarUrl", avatarUrl));
+    }
+
+    private String saveAvatarFile(
+            Long companionId,
+            MultipartFile file,
+            CompanionProfileEntity profile
+    ) {
+        if (file == null || file.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Vui lòng chọn một tệp ảnh."
+            );
+        }
+
+        if (file.getSize() > MAX_AVATAR_BYTES) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Ảnh đại diện không được vượt quá 5MB."
+            );
+        }
+
+        String contentType = file.getContentType();
+        String originalExt = extractExtension(file.getOriginalFilename());
+        boolean validContentType = contentType != null && ALLOWED_IMAGE_TYPES.contains(contentType.toLowerCase());
+        boolean validExtension = originalExt != null && ALLOWED_IMAGE_EXTENSIONS.contains(originalExt);
+
+        if (!validContentType && !validExtension) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Chỉ hỗ trợ tệp ảnh JPG, PNG, WEBP hoặc GIF."
+            );
+        }
+
+        String extension = resolveExtension(originalExt, contentType);
+        String filename = "companion-" + companionId + "-" + UUID.randomUUID() + "." + extension;
+
+        Path avatarDir = Paths.get("uploads", "avatars").toAbsolutePath().normalize();
+        try {
+            Files.createDirectories(avatarDir);
+            Path targetPath = avatarDir.resolve(filename).normalize();
+            Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Không thể lưu ảnh đại diện lên máy chủ."
+            );
+        }
+
+        deleteOldLocalAvatar(profile.getAvatarUrl(), avatarDir);
+
+        String avatarUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/uploads/avatars/")
+                .path(filename)
+                .toUriString();
+
+        profile.setAvatarUrl(avatarUrl);
+        return avatarUrl;
+    }
+
+    private void deleteOldLocalAvatar(String oldAvatarUrl, Path avatarDir) {
+        if (oldAvatarUrl == null || !oldAvatarUrl.contains("/uploads/avatars/")) {
+            return;
+        }
+        try {
+            String oldFileName = oldAvatarUrl.substring(oldAvatarUrl.lastIndexOf("/uploads/avatars/") + "/uploads/avatars/".length());
+            if (!oldFileName.isBlank() && !oldFileName.contains("..") && !oldFileName.contains("/") && !oldFileName.contains("\\")) {
+                Files.deleteIfExists(avatarDir.resolve(oldFileName).normalize());
+            }
+        } catch (IOException ignored) {
+            // Bỏ qua nếu không thể xóa tệp cũ
+        }
+    }
+
+    private String extractExtension(String originalFilename) {
+        if (originalFilename == null || !originalFilename.contains(".")) {
+            return null;
+        }
+        return originalFilename.substring(originalFilename.lastIndexOf('.') + 1).toLowerCase();
+    }
+
+    private String resolveExtension(String originalExt, String contentType) {
+        if (originalExt != null && ALLOWED_IMAGE_EXTENSIONS.contains(originalExt)) {
+            return "jfif".equals(originalExt) ? "jpg" : originalExt;
+        }
+        if (contentType == null) {
+            return "jpg";
+        }
+        return switch (contentType.toLowerCase()) {
+            case "image/png" -> "png";
+            case "image/webp" -> "webp";
+            case "image/gif" -> "gif";
+            default -> "jpg";
+        };
+    }
+
+    // ==============================
+    // 3. LẤY LỊCH RẢNH
+    // ==============================
+
+    @GetMapping("/{companionId}/slots")
+    @Transactional(readOnly = true)
+    public List<AvailableSlotRequest> getSlots(
+            @PathVariable Long companionId,
+            Authentication authentication
+    ) {
+        requireCompanion(companionId, authentication);
+
+        return slotRepository
+                .findAllByCompanionIdOrderByDayOfWeekAsc(companionId)
+                .stream()
+                .map(slot -> new AvailableSlotRequest(
+                        slot.getDayOfWeek(),
+                        slot.getStartTime(),
+                        slot.getEndTime()
+                ))
+                .toList();
+    }
+
+    // ==============================
+    // 4. CẬP NHẬT LỊCH RẢNH
+    // ==============================
+
+    @PutMapping("/{companionId}/slots")
+    @Transactional
+    public ResponseEntity<String> updateSlots(
+            @PathVariable Long companionId,
+            @RequestBody List<AvailableSlotRequest> requests,
+            Authentication authentication
+    ) {
+        requireCompanion(companionId, authentication);
+
+        for (AvailableSlotRequest slot : requests) {
+            if (slot.dayOfWeek() == null
+                    || slot.dayOfWeek() < 0
+                    || slot.dayOfWeek() > 6
+                    || slot.startTime() == null
+                    || slot.endTime() == null
+                    || !slot.endTime().isAfter(slot.startTime())) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Khung giờ không hợp lệ."
+                );
+            }
+        }
+
+        slotRepository.deleteAllByCompanionId(companionId);
+        slotRepository.flush();
+
+        List<CompanionAvailableSlotEntity> entities = requests.stream()
+                .map(request -> {
+                    CompanionAvailableSlotEntity entity = new CompanionAvailableSlotEntity();
+                    entity.setCompanionId(companionId);
+                    entity.setDayOfWeek(request.dayOfWeek());
+                    entity.setStartTime(request.startTime());
+                    entity.setEndTime(request.endTime());
+                    return entity;
+                })
+                .toList();
+
+        if (!entities.isEmpty()) {
+            slotRepository.saveAll(entities);
+        }
+
+        return ResponseEntity.ok("Đã lưu lịch rảnh.");
+    }
+
+    // ==============================
+    // 5. LẤY DANH SÁCH LỊCH ĐẶT
+    // ==============================
+
+    @GetMapping("/{companionId}/bookings")
+    @Transactional(readOnly = true)
+    public List<CompanionBookingResponse> getBookings(
+            @PathVariable Long companionId,
+            Authentication authentication
+    ) {
+        requireCompanion(companionId, authentication);
+
+        return bookingRepository
+                .findByCompanionIdWithCustomer(companionId)
+                .stream()
+                .map(booking -> CompanionBookingResponse.builder()
+                        .bookingId(booking.getId())
+                        .customerName(
+                                booking.getCustomer() != null && booking.getCustomer().getFullName() != null
+                                        ? booking.getCustomer().getFullName()
+                                        : "Khách hàng"
+                        )
+                        .bookingDate(booking.getBookingDate())
+                        .startTime(booking.getStartTime())
+                        .durationHours(booking.getDurationHours() != null ? booking.getDurationHours() : 1)
+                        .location(booking.getLocation() != null ? booking.getLocation() : "")
+                        .totalPrice(booking.getTotalPrice() != null ? booking.getTotalPrice() : 0L)
+                        .status(booking.getStatus() != null ? booking.getStatus() : (byte) 0)
+                        .paymentMethod(booking.getPaymentMethod() != null ? booking.getPaymentMethod() : "CASH")
+                        .paymentStatus(booking.getPaymentStatus() != null ? booking.getPaymentStatus() : (byte) 0)
+                        .transactionCode(booking.getTransactionCode())
+                        .paidAt(booking.getPaidAt())
+                        .build()
+                )
+                .toList();
+    }
+
+    // ==============================
+    // 6. XÁC NHẬN / TỪ CHỐI LỊCH ĐẶT
+    // ==============================
+
+    @PutMapping("/bookings/{bookingId}/confirm")
+    @Transactional
+    public ResponseEntity<String> confirmBooking(
+            @PathVariable Long bookingId,
+            Authentication authentication
+    ) {
+        updateBookingStatus(bookingId, (byte) 1, authentication);
+        return ResponseEntity.ok("Đã xác nhận đơn đặt lịch thành công!");
+    }
+
+    @PutMapping("/bookings/{bookingId}/reject")
+    @Transactional
+    public ResponseEntity<String> rejectBooking(
+            @PathVariable Long bookingId,
+            Authentication authentication
+    ) {
+        updateBookingStatus(bookingId, (byte) 2, authentication);
+        return ResponseEntity.ok("Đã từ chối đơn đặt lịch.");
+    }
+
+    private void updateBookingStatus(
+            Long bookingId,
+            byte targetStatus,
+            Authentication authentication
+    ) {
+        UserEntity currentUser = requireCompanion(null, authentication);
+
+        BookingEntity booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Không tìm thấy đơn đặt."
+                ));
+
+        if (booking.getCompanion() == null
+                || !booking.getCompanion().getId().equals(currentUser.getId())) {
+            throw new AccessDeniedException("Bạn không có quyền xử lý đơn này.");
+        }
+
+        if (booking.getStatus() != null && booking.getStatus() != 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Chỉ có thể xử lý đơn đang ở trạng thái chờ xác nhận."
+            );
+        }
+
+        booking.setStatus(targetStatus);
+        if (targetStatus == 2 && booking.getPaymentStatus() != null && booking.getPaymentStatus() == 1) {
+            booking.setPaymentStatus((byte) 2);
+        }
+        bookingRepository.save(booking);
+    }
+
+    // ==============================
+    // 7. THỐNG KÊ LỊCH ĐẶT
+    // ==============================
+
+    @GetMapping("/{companionId}/stats")
+    @Transactional(readOnly = true)
+    public CompanionStatsResponse getStats(
+            @PathVariable Long companionId,
+            Authentication authentication
+    ) {
+        requireCompanion(companionId, authentication);
+
+        List<BookingEntity> bookings =
+                bookingRepository.findByCompanionIdOrderByBookingDateDesc(companionId);
+
+        long completed = bookings.stream()
+                .filter(b -> b.getStatus() != null && b.getStatus() == 1)
+                .count();
+
+        long pending = bookings.stream()
+                .filter(b -> b.getStatus() != null && b.getStatus() == 0)
+                .count();
+
+        long cancelled = bookings.stream()
+                .filter(b -> b.getStatus() != null && b.getStatus() == 2)
+                .count();
+
+        long earnings = bookings.stream()
+                .filter(b -> b.getStatus() != null
+                        && b.getStatus() == 1
+                        && b.getTotalPrice() != null)
+                .mapToLong(BookingEntity::getTotalPrice)
+                .sum();
+
+        return CompanionStatsResponse.builder()
+                .completedBookings(completed)
+                .pendingBookings(pending)
+                .cancelledBookings(cancelled)
+                .totalEarnings(earnings)
+                .build();
+    }
+
+    private CompanionProfileResponse toResponse(
+            UserEntity user,
+            CompanionProfileEntity profile
+    ) {
+        return new CompanionProfileResponse(
+                profile.getUserId(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getPhone(),
+                profile.getGender(),
+                profile.getAge(),
+                profile.getLocation(),
+                profile.getPricePerHour(),
+                profile.getAvatarUrl(),
+                profile.getDescription(),
+                true
+        );
+    }
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\presentation\controller\CustomerController.java ====================
+package com.project.companion.presentation.controller;
+
+import com.project.companion.application.port.in.CancelBookingInPort;
+import com.project.companion.application.port.in.CreateBookingInPort;
+import com.project.companion.application.port.in.GetCompanionBookedSlotsInPort;
+import com.project.companion.application.port.in.GetCustomerBookingsInPort;
+import com.project.companion.application.port.in.PayBookingInPort;
+import com.project.companion.application.usecase.GetCompanionDetailUseCase;
+import com.project.companion.application.usecase.SearchCompanionUseCase;
+import com.project.companion.infrastructure.persistence.entity.UserEntity;
+import com.project.companion.infrastructure.persistence.repository.CompanionAvailableSlotRepository;
+import com.project.companion.presentation.dto.AvailableSlotRequest;
+import com.project.companion.presentation.dto.BookingRequest;
+import com.project.companion.presentation.dto.PaymentRequest;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/customers")
+@CrossOrigin(origins = "http://localhost:3000") // Mở CORS cho Next.js gọi API
+@RequiredArgsConstructor
+public class CustomerController {
+
+    private final SearchCompanionUseCase searchCompanionUseCase;
+    // Trong CustomerController.java
+    private final CreateBookingInPort createBookingInPort;
+    private final GetCustomerBookingsInPort getCustomerBookingsInPort;
+
+    private final CancelBookingInPort cancelBookingInPort;
+    private final PayBookingInPort payBookingInPort;
+    private final GetCompanionBookedSlotsInPort getCompanionBookedSlotsInPort;
+    private final CompanionAvailableSlotRepository companionAvailableSlotRepository;
+    @GetMapping("/companions")
+    public ResponseEntity<?> search(
+            @RequestParam(required = false) String location,
+            @RequestParam(required = false) Byte gender,
+            @RequestParam(required = false) Integer maxPrice) {
+
+        var result = searchCompanionUseCase.execute(location, gender, maxPrice);
+        return ResponseEntity.ok(result);
+    }
+    private final GetCompanionDetailUseCase getCompanionDetailUseCase; // Nhớ khai báo biến này ở đầu class cùng với searchCompanionUseCase
+
+    @GetMapping("/companions/{id}")
+    public ResponseEntity<?> getCompanionDetail(@PathVariable Long id) {
+        return ResponseEntity.ok(getCompanionDetailUseCase.execute(id));
+    }
+    @PostMapping("/bookings")
+    public ResponseEntity<?> createBooking(
+            @RequestBody BookingRequest request,
+            Authentication authentication
+    ) {
+        try {
+            if (authentication != null && authentication.getPrincipal() instanceof UserEntity currentUser) {
+                if (request.getCustomerId() == null) {
+                    request.setCustomerId(currentUser.getId());
+                } else if (!currentUser.getId().equals(request.getCustomerId())) {
+                    return ResponseEntity.status(403).body("Bạn chỉ có thể đặt lịch cho tài khoản của mình.");
+                }
+            }
+            String message = createBookingInPort.execute(request);
+            return ResponseEntity.ok(message);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+ 
+    @GetMapping("/{customerId}/bookings")
+    public ResponseEntity<?> getBookingHistory(
+            @PathVariable Long customerId,
+            Authentication authentication
+    ) {
+        try {
+            if (authentication != null && authentication.getPrincipal() instanceof UserEntity currentUser) {
+                if (!currentUser.getId().equals(customerId)) {
+                    return ResponseEntity.status(403).body("Bạn chỉ có thể xem lịch sử đặt của chính mình.");
+                }
+            }
+            return ResponseEntity.ok(getCustomerBookingsInPort.execute(customerId));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    // API Thanh toán đơn đặt lịch
+    @PostMapping("/bookings/{bookingId}/pay")
+    public ResponseEntity<?> payBooking(
+            @PathVariable Long bookingId,
+            @RequestBody(required = false) PaymentRequest request,
+            Authentication authentication
+    ) {
+        try {
+            Long customerId = null;
+            if (authentication != null && authentication.getPrincipal() instanceof UserEntity currentUser) {
+                customerId = currentUser.getId();
+            }
+            String method = request != null ? request.getPaymentMethod() : "BANK_TRANSFER";
+            return ResponseEntity.ok(payBookingInPort.execute(bookingId, customerId, method));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    // API Hủy lịch đặt
+    @DeleteMapping("/bookings/{bookingId}")
+    public ResponseEntity<?> cancelBooking(@PathVariable Long bookingId) {
+        try {
+            return ResponseEntity.ok(cancelBookingInPort.execute(bookingId));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    // API Xem các khung giờ đã bận trong ngày của người đồng hành
+    @GetMapping("/companions/{companionId}/booked-slots")
+    public ResponseEntity<?> getBookedSlots(
+            @PathVariable Long companionId,
+            @RequestParam java.time.LocalDate date) {
+        try {
+            return ResponseEntity.ok(getCompanionBookedSlotsInPort.execute(companionId, date));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    // API Công khai: Xem lịch rảnh theo tuần của người đồng hành
+    @GetMapping("/companions/{companionId}/available-slots")
+    public ResponseEntity<List<AvailableSlotRequest>> getAvailableSlots(@PathVariable Long companionId) {
+        var slots = companionAvailableSlotRepository.findAllByCompanionIdOrderByDayOfWeekAsc(companionId)
+                .stream()
+                .map(slot -> new AvailableSlotRequest(
+                        slot.getDayOfWeek(),
+                        slot.getStartTime(),
+                        slot.getEndTime()
+                ))
+                .toList();
+        return ResponseEntity.ok(slots);
+    }
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\presentation\controller\GlobalExceptionHandler.java ====================
+package com.project.companion.presentation.controller;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Map;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, Object>> handleResponseStatus(ResponseStatusException ex) {
+        HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
+        String message = ex.getReason() != null ? ex.getReason() : "Yêu cầu không hợp lệ.";
+        return ResponseEntity
+                .status(ex.getStatusCode())
+                .body(Map.of(
+                        "status", status != null ? status.value() : ex.getStatusCode().value(),
+                        "message", message
+                ));
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String, Object>> handleAccessDenied(AccessDeniedException ex) {
+        String message = ex.getMessage() != null && !ex.getMessage().isBlank()
+                ? ex.getMessage()
+                : "Bạn không có quyền thực hiện thao tác này.";
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(Map.of(
+                        "status", HttpStatus.FORBIDDEN.value(),
+                        "message", message
+                ));
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, Object>> handleMaxUploadSize(MaxUploadSizeExceededException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(Map.of(
+                        "status", HttpStatus.BAD_REQUEST.value(),
+                        "message", "Ảnh tải lên vượt quá dung lượng tối đa 5MB."
+                ));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, Object>> handleGeneral(Exception ex) {
+        String message = ex.getMessage() != null && !ex.getMessage().isBlank()
+                ? ex.getMessage()
+                : "Đã xảy ra lỗi hệ thống.";
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of(
+                        "status", HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                        "message", message
+                ));
+    }
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\presentation\dto\AuthResponse.java ====================
+package com.project.companion.presentation.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class AuthResponse {
+    private String token;
+    private Long userId;
+    private String fullName;
+    private String email;
+    private String role;
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\presentation\dto\AvailableSlotRequest.java ====================
+package com.project.companion.presentation.dto;
+
+import java.time.LocalTime;
+
+public record AvailableSlotRequest(Integer dayOfWeek, LocalTime startTime, LocalTime endTime) {}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\presentation\dto\BookingHistoryResponse.java ====================
+package com.project.companion.presentation.dto;
+
+import lombok.Builder;
+import lombok.Data;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
+@Data
+@Builder
+public class BookingHistoryResponse {
+    private Long bookingId;
+    private String companionName;
+    private LocalDate bookingDate;
+    private LocalTime startTime;
+    private Integer durationHours;
+    private String location;
+    private Long totalPrice;
+    private Byte status; // 0: Chờ xác nhận, 1: Đã nhận, 2: Đã hủy
+    private String paymentMethod;
+    private Byte paymentStatus; // 0: Chưa thanh toán, 1: Đã thanh toán, 2: Đã hoàn tiền
+    private String transactionCode;
+    private LocalDateTime paidAt;
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\presentation\dto\BookingRequest.java ====================
+package com.project.companion.presentation.dto;
+
+import lombok.Data;
+import java.time.LocalDate;
+import java.time.LocalTime;
+
+@Data
+public class BookingRequest {
+    private Long companionId;
+    private Long customerId;
+    private LocalDate bookingDate;
+    private LocalTime startTime;
+    private Integer durationHours;
+    private String location;
+    private Long totalPrice;
+    private String paymentMethod; // BANK_TRANSFER, MOMO, VNPAY, CASH
+    private Boolean paidNow;
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\presentation\dto\CompanionBookingResponse.java ====================
+package com.project.companion.presentation.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class CompanionBookingResponse {
+    private Long bookingId;
+    private String customerName;
+    private LocalDate bookingDate;
+    private LocalTime startTime;
+    private Integer durationHours;
+    private String location;
+    private Long totalPrice;
+    private Byte status; // 0: Chờ xác nhận, 1: Đã nhận, 2: Đã từ chối/hủy
+    private String paymentMethod;
+    private Byte paymentStatus; // 0: Chưa thanh toán, 1: Đã thanh toán, 2: Đã hoàn tiền
+    private String transactionCode;
+    private LocalDateTime paidAt;
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\presentation\dto\CompanionProfileResponse.java ====================
+package com.project.companion.presentation.dto;
+
+public record CompanionProfileResponse(
+        Long id,
+        String fullName,
+        String email,
+        String phone,
+        Byte gender,
+        Integer age,
+        String location,
+        Integer pricePerHour,
+        String avatarUrl,
+        String description,
+        boolean isAvailable
+) {}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\presentation\dto\CompanionProfileUpdateRequest.java ====================
+package com.project.companion.presentation.dto;
+
+import lombok.Data;
+
+@Data
+public class CompanionProfileUpdateRequest {
+    private String fullName;
+    private String phone;
+    private Byte gender; // 0: Nữ, 1: Nam
+    private Integer age;
+    private String location;
+    private Integer pricePerHour;
+    private String description;
+    private String avatarUrl;
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\presentation\dto\CompanionResponse.java ====================
+package com.project.companion.presentation.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class CompanionResponse {
+    private Long id;
+    private String fullName;
+    private Byte gender;
+    private Integer age;
+    private String location;
+    private Integer pricePerHour;
+    private String avatarUrl;
+    private String description;
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\presentation\dto\CompanionStatsResponse.java ====================
+package com.project.companion.presentation.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class CompanionStatsResponse {
+    private Long totalEarnings;
+    private Long completedBookings;
+    private Long pendingBookings;
+    private Long cancelledBookings;
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\presentation\dto\LoginRequest.java ====================
+package com.project.companion.presentation.dto;
+
+import lombok.Data;
+
+@Data
+public class LoginRequest {
+    private String email;
+    private String password;
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\presentation\dto\PaymentRequest.java ====================
+package com.project.companion.presentation.dto;
+
+import lombok.Data;
+
+@Data
+public class PaymentRequest {
+    private String paymentMethod;
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\presentation\dto\PaymentResponse.java ====================
+package com.project.companion.presentation.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class PaymentResponse {
+    private Long bookingId;
+    private String paymentMethod;
+    private Byte paymentStatus;
+    private String transactionCode;
+    private LocalDateTime paidAt;
+    private String message;
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\java\com\project\companion\presentation\dto\RegisterRequest.java ====================
+package com.project.companion.presentation.dto;
+
+import lombok.Data;
+
+@Data
+public class RegisterRequest {
+    private String fullName;
+    private String email;
+    private String password;
+    private String role;
+    private String gender;
+    private Integer age;
+    private String location;
+    private Long pricePerHour;
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\main\resources\application.properties ====================
+
+spring.application.name=companion
+
+# Port Render
+server.port=${PORT:8080}
+server.address=0.0.0.0
+
+# MySQL
+spring.datasource.url=${DB_URL:jdbc:mysql://localhost:3306/ql_bdh}
+spring.datasource.username=${DB_USERNAME:root}
+spring.datasource.password=${DB_PASSWORD:}
+
+# Hibernate
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=false
+spring.jpa.open-in-view=false
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
+
+# File upload
+spring.servlet.multipart.max-file-size=5MB
+spring.servlet.multipart.max-request-size=5MB
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-backend\src\test\java\com\project\companion\CompanionApplicationTests.java ====================
+package com.project.companion;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class CompanionApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
+

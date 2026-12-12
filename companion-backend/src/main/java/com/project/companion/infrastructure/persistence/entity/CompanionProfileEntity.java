@@ -14,7 +14,9 @@ public class CompanionProfileEntity {
     private Integer age;
     private String location;
     private Integer pricePerHour;
+    @Column(length = 1000)
     private String description;
+    @Column(length = 500)
     private String avatarUrl;
 
     @OneToOne(fetch = FetchType.LAZY)

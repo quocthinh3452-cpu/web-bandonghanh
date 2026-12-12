@@ -12,7 +12,9 @@ export interface RevenueStats {
 export interface CompanionProfile {
   id: number;
   fullName: string;
-  gender: number;
+  email?: string;
+  phone?: string;
+  gender: number; // 0: Nữ, 1: Nam
   age: number;
   location: string;
   pricePerHour: number;
@@ -31,6 +33,10 @@ export interface BookingRequest {
   location: string;
   totalPrice: number;
   status: BookingStatus;
+  paymentMethod?: string;
+  paymentStatus?: number; // 0: Chưa thanh toán, 1: Đã thanh toán, 2: Đã hoàn tiền
+  transactionCode?: string;
+  paidAt?: string;
 }
 
 // Interface khung giờ rảnh

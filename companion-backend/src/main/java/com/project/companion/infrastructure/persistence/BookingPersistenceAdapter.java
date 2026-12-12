@@ -31,7 +31,7 @@ public class BookingPersistenceAdapter implements BookingOutPort {
 
     @Override
     public java.util.List<BookingEntity> findBookingsByCustomerId(Long customerId) {
-        return bookingRepository.findByCustomerIdOrderByBookingDateDesc(customerId);
+        return bookingRepository.findByCustomerIdWithCompanion(customerId);
     }
     @Override
     public Optional<BookingEntity> findBookingById(Long bookingId) {

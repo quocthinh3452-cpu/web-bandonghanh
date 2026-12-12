@@ -4,6 +4,7 @@ import com.project.companion.infrastructure.persistence.repository.CompanionRepo
 import com.project.companion.presentation.dto.CompanionResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -14,6 +15,7 @@ public class SearchCompanionUseCase {
 
     private final CompanionRepository companionRepository;
 
+    @Transactional(readOnly = true)
     public List<CompanionResponse> execute(String location, Byte gender, Integer maxPrice) {
         // Lấy từ DB
         var entities = companionRepository.searchCompanions(location, gender, maxPrice);

@@ -1,0 +1,3646 @@
+﻿
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\next-env.d.ts ====================
+/// <reference types="next" />
+/// <reference types="next/image-types/global" />
+import "./.next/dev/types/routes.d.ts";
+import "./.next/dev/types/root-params.d.ts";
+
+// NOTE: This file should not be edited
+// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\next.config.ts ====================
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  /* config options here */
+  experimental: {
+    agentFeedback: true,
+  },
+  cacheComponents: true,
+  partialPrefetching: true,
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+};
+
+export default nextConfig;
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\package.json ====================
+{
+  "name": "companion-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "next": "16.4.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@tailwindcss/turbopack": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "autoprefixer": "^10.6.1",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.0",
+    "postcss": "^8.5.30",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5"
+  }
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\postcss.config.js ====================
+module.exports = {
+  plugins: {
+    '@tailwindcss/postcss': {},
+    autoprefixer: {},
+  },
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\tailwind.config.js ====================
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: [
+    "./src/**/*.{js,ts,jsx,tsx,mdx}"
+  ],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\tsconfig.json ====================
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": ["node_modules"]
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\app\globals.css ====================
+@import "tailwindcss";
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\app\layout.tsx ====================
+import './globals.css';
+import { AuthProvider } from '@/shared/context/AuthContext';
+
+export const metadata = {
+  title: 'T-Companion | Thuê Bạn Đồng Hành',
+  description: 'Nền tảng kết nối và đặt lịch bạn đồng hành',
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="vi">
+      <body className="bg-[#0b0b0f] text-white antialiased">
+        <AuthProvider>{children}</AuthProvider>
+      </body>
+    </html>
+  );
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\app\(auth)\login\page.tsx ====================
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { apiClient } from '@/shared/lib/apiClient';
+import { useAuth, AuthUser } from '@/shared/context/AuthContext';
+
+export default function LoginPage() {
+  const router = useRouter();
+  const { saveAuth } = useAuth();
+  const [form, setForm] = useState({ email: '', password: '' });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const res = await apiClient.post<AuthUser & { token: string }>('/api/v1/auth/login', form);
+      saveAuth(res);
+      router.push(res.role === 'COMPANION' ? '/companion/dashboard' : '/');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Đăng nhập thất bại!');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0b0b0f] flex items-center justify-center px-4">
+      <div className="bg-[#1c1c24] border border-[#2d2d3a] rounded-3xl p-8 max-w-md w-full shadow-2xl">
+        <div className="text-center mb-8">
+          <Link href="/" className="inline-flex items-center gap-2 mb-3">
+            <span className="text-red-500 text-3xl">🎮</span>
+            <span className="text-white font-black text-2xl tracking-wider">T-COMPANION</span>
+          </Link>
+          <p className="text-gray-400 text-sm">Đăng nhập để đặt lịch và quản lý tài khoản</p>
+        </div>
+
+        {error && (
+          <div className="mb-4 p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-400 text-sm text-center">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm text-gray-300 mb-1.5">Email</label>
+            <input
+              type="email"
+              required
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder="name@example.com"
+              className="w-full bg-[#111116] border border-[#2d2d3a] rounded-xl px-4 py-3 text-white focus:border-red-500 outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm text-gray-300 mb-1.5">Mật khẩu</label>
+            <input
+              type="password"
+              required
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              placeholder="••••••••"
+              className="w-full bg-[#111116] border border-[#2d2d3a] rounded-xl px-4 py-3 text-white focus:border-red-500 outline-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3.5 rounded-xl transition-all shadow-[0_0_15px_rgba(220,38,38,0.3)] mt-2 disabled:opacity-50"
+          >
+            {loading ? 'Đang đăng nhập...' : 'Đăng nhập'}
+          </button>
+        </form>
+
+        <p className="text-center text-gray-400 text-sm mt-6">
+          Chưa có tài khoản?{' '}
+          <Link href="/register" className="text-red-400 hover:text-red-300 font-semibold">
+            Đăng ký ngay
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\app\(auth)\register\page.tsx ====================
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { apiClient } from '@/shared/lib/apiClient';
+import { useAuth, AuthUser } from '@/shared/context/AuthContext';
+
+export default function RegisterPage() {
+  const router = useRouter();
+  const { saveAuth } = useAuth();
+  const [form, setForm] = useState({
+    fullName: '',
+    email: '',
+    password: '',
+    role: 'CUSTOMER',
+    gender: 'Nam',
+    age: 22,
+    location: 'Hồ Chí Minh',
+    pricePerHour: 200000,
+  });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const res = await apiClient.post<AuthUser & { token: string }>(
+        '/api/v1/auth/register',
+        form
+      );
+      saveAuth(res);
+      router.push(res.role === 'COMPANION' ? '/companion/dashboard' : '/');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Đăng ký thất bại!');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0b0b0f] flex items-center justify-center py-10 px-4">
+      <div className="bg-[#1c1c24] border border-[#2d2d3a] rounded-3xl p-8 max-w-md w-full shadow-2xl">
+        <div className="text-center mb-6">
+          <Link href="/" className="inline-flex items-center gap-2 mb-2">
+            <span className="text-red-500 text-3xl">🎮</span>
+            <span className="text-white font-black text-2xl tracking-wider">T-COMPANION</span>
+          </Link>
+          <p className="text-gray-400 text-sm">Tạo tài khoản mới để bắt đầu trải nghiệm</p>
+        </div>
+
+        {error && (
+          <div className="mb-4 p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-400 text-sm text-center">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm text-gray-300 mb-1.5">Vai trò tài khoản</label>
+            <select
+              value={form.role}
+              onChange={(e) => setForm({ ...form, role: e.target.value })}
+              className="w-full bg-[#111116] border border-[#2d2d3a] rounded-xl px-4 py-3 text-white focus:border-red-500 outline-none"
+            >
+              <option value="CUSTOMER">Khách hàng (Tìm & thuê bạn đồng hành)</option>
+              <option value="COMPANION">Người đồng hành (Nhận lịch & kiếm thu nhập)</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm text-gray-300 mb-1.5">Họ và tên</label>
+            <input
+              type="text"
+              required
+              value={form.fullName}
+              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+              placeholder="Nguyễn Văn A"
+              className="w-full bg-[#111116] border border-[#2d2d3a] rounded-xl px-4 py-3 text-white focus:border-red-500 outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm text-gray-300 mb-1.5">Email</label>
+            <input
+              type="email"
+              required
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder="name@example.com"
+              className="w-full bg-[#111116] border border-[#2d2d3a] rounded-xl px-4 py-3 text-white focus:border-red-500 outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm text-gray-300 mb-1.5">Mật khẩu</label>
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              placeholder="Ít nhất 6 ký tự"
+              className="w-full bg-[#111116] border border-[#2d2d3a] rounded-xl px-4 py-3 text-white focus:border-red-500 outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm text-gray-300 mb-1.5">Giới tính</label>
+              <select
+                value={form.gender}
+                onChange={(e) => setForm({ ...form, gender: e.target.value })}
+                className="w-full bg-[#111116] border border-[#2d2d3a] rounded-xl px-3 py-3 text-white focus:border-red-500 outline-none"
+              >
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm text-gray-300 mb-1.5">Khu vực</label>
+              <input
+                type="text"
+                value={form.location}
+                onChange={(e) => setForm({ ...form, location: e.target.value })}
+                className="w-full bg-[#111116] border border-[#2d2d3a] rounded-xl px-3 py-3 text-white focus:border-red-500 outline-none"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3.5 rounded-xl transition-all shadow-[0_0_15px_rgba(220,38,38,0.3)] mt-2 disabled:opacity-50"
+          >
+            {loading ? 'Đang tạo tài khoản...' : 'Đăng ký'}
+          </button>
+        </form>
+
+        <p className="text-center text-gray-400 text-sm mt-6">
+          Đã có tài khoản?{' '}
+          <Link href="/login" className="text-red-400 hover:text-red-300 font-semibold">
+            Đăng nhập
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\app\(companion)\companion\layout.tsx ====================
+import CompanionSidebar from '@/modules/companion/components/CompanionSidebar';
+import CompanionAuthGuard from '@/modules/companion/components/CompanionAuthGuard';
+
+export default function CompanionPortalLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex min-h-screen bg-[#0b0b0f]">
+      <CompanionSidebar />
+      <main className="flex-1 overflow-y-auto">
+        <CompanionAuthGuard>{children}</CompanionAuthGuard>
+      </main>
+    </div>
+  );
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\app\(companion)\companion\bookings\page.tsx ====================
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import type { BookingRequest } from '@/modules/companion/types/companion.types';
+import BookingRequestCard from '@/modules/companion/components/BookingRequestCard';
+import { useAuth } from '@/shared/context/AuthContext';
+import {
+  getBookingRequests,
+  confirmBooking,
+  rejectBooking,
+} from '@/modules/companion/services/companionService';
+
+type FilterTab = 'all' | 'pending' | 'confirmed' | 'cancelled';
+
+export default function CompanionBookingsPage() {
+  const { user, isLoading: authLoading } = useAuth();
+
+  const [bookings, setBookings] = useState<BookingRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [actionLoading, setActionLoading] = useState<number | null>(null);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [activeTab, setActiveTab] = useState<FilterTab>('all');
+
+  const companionId = user?.role?.toUpperCase() === 'COMPANION' ? user.userId : undefined;
+
+  const refreshBookings = useCallback(async () => {
+    if (!companionId) return;
+    setRefreshing(true);
+    try {
+      setError('');
+      const data = await getBookingRequests(companionId);
+      setBookings(data || []);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Không thể tải danh sách lịch đặt.'
+      );
+    } finally {
+      setRefreshing(false);
+    }
+  }, [companionId]);
+
+  useEffect(() => {
+    if (authLoading || !companionId) return;
+
+    let cancelled = false;
+    getBookingRequests(companionId)
+      .then((data) => {
+        if (!cancelled) {
+          setBookings(data || []);
+          setError('');
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : 'Không thể tải danh sách lịch đặt.'
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, companionId]);
+
+  // Tự động cập nhật khi quay lại tab quản lý lịch
+  useEffect(() => {
+    if (!companionId) return;
+    const handleFocus = () => {
+      void refreshBookings();
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [companionId, refreshBookings]);
+
+  // Xác nhận đơn đặt
+  const handleConfirm = async (bookingId: number) => {
+    setActionLoading(bookingId);
+    setError('');
+    setMessage('');
+
+    try {
+      const msg = await confirmBooking(bookingId);
+      setBookings((prev) =>
+        prev.map((booking) =>
+          booking.bookingId === bookingId
+            ? { ...booking, status: 1 }
+            : booking
+        )
+      );
+      setMessage(typeof msg === 'string' && msg ? msg : 'Đã xác nhận đơn đặt lịch thành công!');
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Không thể xác nhận đơn đặt lịch.'
+      );
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  // Từ chối đơn đặt
+  const handleReject = async (bookingId: number) => {
+    setActionLoading(bookingId);
+    setError('');
+    setMessage('');
+
+    try {
+      const msg = await rejectBooking(bookingId);
+      setBookings((prev) =>
+        prev.map((booking) =>
+          booking.bookingId === bookingId
+            ? { ...booking, status: 2 }
+            : booking
+        )
+      );
+      setMessage(typeof msg === 'string' && msg ? msg : 'Đã từ chối đơn đặt lịch!');
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Không thể từ chối đơn đặt lịch.'
+      );
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="p-8 text-red-500 font-bold">
+        Đang tải danh sách lịch đặt...
+      </div>
+    );
+  }
+
+  const pendingCount = bookings.filter((b) => b.status === 0).length;
+  const confirmedCount = bookings.filter((b) => b.status === 1).length;
+  const cancelledCount = bookings.filter((b) => b.status === 2).length;
+
+  const filteredBookings = bookings.filter((b) => {
+    if (activeTab === 'pending') return b.status === 0;
+    if (activeTab === 'confirmed') return b.status === 1;
+    if (activeTab === 'cancelled') return b.status === 2;
+    return true;
+  });
+
+  const tabs: { key: FilterTab; label: string; count: number }[] = [
+    { key: 'all', label: 'Tất cả', count: bookings.length },
+    { key: 'pending', label: 'Chờ duyệt', count: pendingCount },
+    { key: 'confirmed', label: 'Đã nhận', count: confirmedCount },
+    { key: 'cancelled', label: 'Đã hủy / Từ chối', count: cancelledCount },
+  ];
+
+  return (
+    <div className="p-8">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-black text-white">
+            📋 Quản lý lịch đặt
+          </h1>
+          <p className="text-gray-400 mt-1">
+            Duyệt hoặc từ chối các đơn đặt lịch từ khách hàng
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => void refreshBookings()}
+          disabled={refreshing}
+          className="bg-[#1c1c24] hover:bg-[#252530] border border-[#2d2d3a] text-gray-200 font-semibold px-4 py-2.5 rounded-xl text-sm transition-all disabled:opacity-50"
+        >
+          {refreshing ? 'Đang làm mới...' : '🔄 Làm mới'}
+        </button>
+      </div>
+
+      {/* Bộ lọc trạng thái */}
+      <div className="flex flex-wrap gap-2 mb-6">
+        {tabs.map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => setActiveTab(tab.key)}
+            className={`px-4 py-2 rounded-xl text-sm font-semibold border transition-all ${
+              activeTab === tab.key
+                ? 'bg-red-600/20 text-red-400 border-red-500/40'
+                : 'bg-[#1c1c24] text-gray-400 border-[#2d2d3a] hover:text-white'
+            }`}
+          >
+            {tab.label} ({tab.count})
+          </button>
+        ))}
+      </div>
+
+      {message && (
+        <div className="mb-5 rounded-xl border border-green-500/40 bg-green-500/10 p-4 text-green-400">
+          {message}
+        </div>
+      )}
+
+      {error && (
+        <div className="mb-5 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-red-400">
+          {error}
+        </div>
+      )}
+
+      {filteredBookings.length === 0 ? (
+        <div className="bg-[#1c1c24] border border-dashed border-[#2d2d3a] rounded-2xl p-12 text-center">
+          <span className="text-4xl block mb-3">📭</span>
+          <p className="text-gray-400">
+            {bookings.length === 0
+              ? 'Chưa có đơn đặt lịch nào.'
+              : 'Không có đơn đặt lịch nào trong mục này.'}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {filteredBookings.map((booking) => (
+            <div key={booking.bookingId} className="relative">
+              <BookingRequestCard
+                booking={booking}
+                onConfirm={handleConfirm}
+                onReject={handleReject}
+                disabled={actionLoading === booking.bookingId}
+              />
+
+              {actionLoading === booking.bookingId && (
+                <div className="mt-2 text-sm text-yellow-400">
+                  Đang xử lý đơn đặt...
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\app\(companion)\companion\dashboard\page.tsx ====================
+'use client';
+
+import { useState, useEffect } from 'react';
+import { RevenueStats } from '@/modules/companion/types/companion.types';
+import { useAuth } from '@/shared/context/AuthContext';
+import { getRevenueStats } from '@/modules/companion/services/companionService';
+
+export default function CompanionDashboardPage() {
+  const { user, isLoading: authLoading } = useAuth();
+  const [stats, setStats] = useState<RevenueStats | null>(null);
+  const [error, setError] = useState('');
+
+  const companionId = user?.role?.toUpperCase() === 'COMPANION' ? user.userId : undefined;
+
+  useEffect(() => {
+    if (authLoading || !companionId) return;
+
+    let cancelled = false;
+    getRevenueStats(companionId)
+      .then((data) => {
+        if (!cancelled) {
+          setStats(data);
+          setError('');
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Không thể tải thống kê.');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [companionId, authLoading]);
+
+  const statCards = [
+    { label: 'Tổng doanh thu', value: stats ? `${stats.totalEarnings.toLocaleString('vi-VN')} đ` : '---', color: 'text-green-400', bg: 'bg-green-500/10 border-green-500/20', icon: '💰' },
+    { label: 'Đơn hoàn thành', value: stats?.completedBookings ?? '---', color: 'text-blue-400', bg: 'bg-blue-500/10 border-blue-500/20', icon: '✅' },
+    { label: 'Chờ xác nhận', value: stats?.pendingBookings ?? '---', color: 'text-yellow-400', bg: 'bg-yellow-500/10 border-yellow-500/20', icon: '⏳' },
+    { label: 'Đã hủy', value: stats?.cancelledBookings ?? '---', color: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20', icon: '❌' },
+  ];
+
+  return (
+    <div className="p-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-black text-white">📊 Thống kê doanh thu</h1>
+        <p className="text-gray-400 mt-1">Tổng quan hoạt động của bạn</p>
+      </div>
+
+      {error && (
+        <div className="mb-6 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-red-400">
+          {error}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {statCards.map((card, i) => (
+          <div key={i} className={`${card.bg} border rounded-2xl p-6`}>
+            <div className="text-3xl mb-3">{card.icon}</div>
+            <div className={`text-2xl font-black ${card.color}`}>{card.value}</div>
+            <div className="text-gray-400 text-sm mt-1">{card.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\app\(companion)\companion\profile\page.tsx ====================
+'use client';
+
+import { useEffect, useState, useRef } from 'react';
+import type {
+  CompanionProfile,
+  AvailableSlot,
+} from '@/modules/companion/types/companion.types';
+import ScheduleManager from '@/modules/companion/components/ScheduleManager';
+import {
+  getCompanionProfile,
+  updateCompanionProfile,
+  uploadCompanionAvatar,
+  getAvailableSlots,
+  updateAvailableSlots,
+} from '@/modules/companion/services/companionService';
+import { useAuth } from '@/shared/context/AuthContext';
+import { API_BASE_URL } from '@/shared/lib/apiClient';
+
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+const PRESET_LOCATIONS = ['Hồ Chí Minh', 'Hà Nội', 'Đà Nẵng'];
+
+function resolveAvatarSrc(avatarUrl: string) {
+  if (!avatarUrl) return '';
+  if (avatarUrl.startsWith('/uploads/')) {
+    return `${API_BASE_URL}${avatarUrl}`;
+  }
+  return avatarUrl;
+}
+
+export default function CompanionProfilePage() {
+  const { user, isLoading: authLoading } = useAuth();
+
+  const [slots, setSlots] = useState<AvailableSlot[]>([]);
+  const [form, setForm] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    gender: '0',
+    age: '22',
+    location: 'Hồ Chí Minh',
+    customLocation: '',
+    pricePerHour: '',
+    description: '',
+    avatarUrl: '',
+  });
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState('');
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [savingSlots, setSavingSlots] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  const companionId = user?.role?.toUpperCase() === 'COMPANION' ? user.userId : undefined;
+
+  // Thu hồi object URL tạm khi thay đổi file xem trước
+  useEffect(() => {
+    return () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
+  // Tải hồ sơ và lịch rảnh
+  useEffect(() => {
+    if (authLoading || !companionId) return;
+
+    let cancelled = false;
+
+    const loadData = async () => {
+      try {
+        const [profileData, slotsData] = await Promise.all([
+          getCompanionProfile(companionId),
+          getAvailableSlots(companionId),
+        ]);
+
+        if (cancelled) return;
+
+        const rawLocation = profileData.location || 'Hồ Chí Minh';
+        const isPreset = PRESET_LOCATIONS.includes(rawLocation);
+
+        setForm({
+          fullName: profileData.fullName || '',
+          email: profileData.email || user?.email || '',
+          phone: profileData.phone || '',
+          gender: String(profileData.gender ?? 0),
+          age: String(profileData.age ?? 22),
+          location: isPreset ? rawLocation : '__OTHER__',
+          customLocation: isPreset ? '' : rawLocation,
+          pricePerHour: String(profileData.pricePerHour ?? ''),
+          description: profileData.description || '',
+          avatarUrl: profileData.avatarUrl || '',
+        });
+
+        setSlots(slotsData || []);
+        setError('');
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : 'Không thể tải thông tin hồ sơ.'
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [companionId, authLoading, user?.email]);
+
+  // Cập nhật dữ liệu form
+  const handleChange = (field: keyof typeof form, value: string) => {
+    setForm((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+    setMessage('');
+    setError('');
+  };
+
+  // Chọn tệp ảnh đại diện
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    setMessage('');
+    setError('');
+
+    if (!file) return;
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type.toLowerCase())) {
+      setError('Chỉ hỗ trợ tệp ảnh JPG, PNG, WEBP hoặc GIF.');
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > MAX_AVATAR_BYTES) {
+      setError('Ảnh đại diện không được vượt quá 5MB.');
+      e.target.value = '';
+      return;
+    }
+
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+    }
+
+    setSelectedFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
+
+  // Lưu hồ sơ cá nhân (tải ảnh lên trước nếu có chọn file mới)
+  const handleSaveProfile = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!companionId) {
+      setError('Không tìm thấy tài khoản người đồng hành.');
+      return;
+    }
+
+    const price = Number(form.pricePerHour);
+    const age = Number(form.age);
+    const gender = Number(form.gender);
+    const effectiveLocation =
+      form.location === '__OTHER__' ? form.customLocation.trim() : form.location.trim();
+
+    if (!form.fullName.trim()) {
+      setError('Vui lòng nhập tên hiển thị.');
+      return;
+    }
+
+    if (form.phone.trim() && !/^[0-9+\-\s]{8,15}$/.test(form.phone.trim())) {
+      setError('Số điện thoại không hợp lệ (8-15 chữ số).');
+      return;
+    }
+
+    if (!Number.isInteger(age) || age < 18 || age > 100) {
+      setError('Tuổi phải nằm trong khoảng 18 đến 100.');
+      return;
+    }
+
+    if (!effectiveLocation) {
+      setError('Vui lòng chọn hoặc nhập khu vực.');
+      return;
+    }
+
+    if (!Number.isFinite(price) || price <= 0) {
+      setError('Giá dịch vụ phải lớn hơn 0.');
+      return;
+    }
+
+    setSaving(true);
+    setError('');
+    setMessage('');
+
+    try {
+      let avatarUrlToSave = form.avatarUrl.trim();
+
+      if (selectedFile) {
+        const uploadRes = await uploadCompanionAvatar(companionId, selectedFile);
+        avatarUrlToSave = uploadRes.avatarUrl;
+        setForm((prev) => ({ ...prev, avatarUrl: avatarUrlToSave }));
+        setSelectedFile(null);
+        if (previewUrl) {
+          URL.revokeObjectURL(previewUrl);
+          setPreviewUrl('');
+        }
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
+      }
+
+      const data: Partial<CompanionProfile> = {
+        fullName: form.fullName.trim(),
+        phone: form.phone.trim(),
+        gender,
+        age,
+        location: effectiveLocation,
+        pricePerHour: price,
+        description: form.description.trim(),
+        avatarUrl: avatarUrlToSave,
+      };
+
+      await updateCompanionProfile(companionId, data);
+
+      setMessage('Đã cập nhật hồ sơ thành công!');
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Không thể lưu hồ sơ.'
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Lưu lịch rảnh
+  const handleSaveSlots = async (newSlots: AvailableSlot[]) => {
+    if (!companionId) {
+      setError('Không tìm thấy tài khoản người đồng hành.');
+      return;
+    }
+
+    setSavingSlots(true);
+    setError('');
+    setMessage('');
+
+    try {
+      await updateAvailableSlots(companionId, newSlots);
+      setSlots(newSlots);
+      setMessage('Đã lưu lịch rảnh thành công!');
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Không thể lưu lịch rảnh.'
+      );
+    } finally {
+      setSavingSlots(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="p-8 text-red-500 font-bold">
+        Đang tải thông tin...
+      </div>
+    );
+  }
+
+  const displayedAvatar = previewUrl || resolveAvatarSrc(form.avatarUrl);
+
+  return (
+    <div className="p-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-black text-white">
+          👤 Hồ sơ của tôi
+        </h1>
+
+        <p className="text-gray-400 mt-1">
+          Chỉnh sửa thông tin cá nhân, giới tính, khu vực, ảnh đại diện, giá và lịch rảnh
+        </p>
+      </div>
+
+      {message && (
+        <div className="mb-5 rounded-xl border border-green-500/40 bg-green-500/10 p-4 text-green-400">
+          {message}
+        </div>
+      )}
+
+      {error && (
+        <div className="mb-5 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-red-400">
+          {error}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+        {/* THÔNG TIN CÁ NHÂN */}
+        <form
+          onSubmit={handleSaveProfile}
+          className="bg-[#1c1c24] border border-[#2d2d3a] rounded-2xl p-6 space-y-5"
+        >
+          <h3 className="text-lg font-bold text-white">
+            📝 Thông tin cơ bản
+          </h3>
+
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="w-20 h-20 rounded-full bg-[#252530] border border-[#333342] overflow-hidden flex items-center justify-center shrink-0">
+              {displayedAvatar ? (
+                <img
+                  src={displayedAvatar}
+                  alt="Ảnh đại diện"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span className="text-3xl">👤</span>
+              )}
+            </div>
+
+            <div className="flex-1 min-w-[200px]">
+              <p className="text-white font-semibold">Ảnh đại diện</p>
+              <p className="text-gray-400 text-xs mt-0.5 mb-2">
+                {selectedFile
+                  ? `Đã chọn tệp: ${selectedFile.name}`
+                  : 'Chọn tệp ảnh từ thiết bị (JPG, PNG, WEBP, GIF - tối đa 5MB)'}
+              </p>
+
+              <input
+                ref={fileInputRef}
+                id="avatar-file-input"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+              <label
+                htmlFor="avatar-file-input"
+                className="inline-flex items-center gap-2 cursor-pointer bg-[#252530] hover:bg-[#333342] text-gray-200 border border-[#444454] px-4 py-2 rounded-xl text-sm font-semibold transition-all"
+              >
+                📁 Chọn tệp ảnh
+              </label>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm text-gray-400 mb-1">
+                Email tài khoản
+              </label>
+              <input
+                type="email"
+                value={form.email}
+                disabled
+                className="w-full bg-[#181820] text-gray-400 border border-[#2d2d3a] p-3 rounded-xl outline-none cursor-not-allowed"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm text-gray-400 mb-1">
+                Số điện thoại
+              </label>
+              <input
+                type="tel"
+                value={form.phone}
+                onChange={(e) => handleChange('phone', e.target.value)}
+                placeholder="0901234567"
+                className="w-full bg-[#252530] text-gray-200 border border-[#333342] p-3 rounded-xl outline-none focus:border-red-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm text-gray-400 mb-1">
+              Tên hiển thị
+            </label>
+            <input
+              type="text"
+              value={form.fullName}
+              onChange={(e) => handleChange('fullName', e.target.value)}
+              required
+              className="w-full bg-[#252530] text-gray-200 border border-[#333342] p-3 rounded-xl outline-none focus:border-red-500"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm text-gray-400 mb-1">
+                Giới tính
+              </label>
+              <select
+                value={form.gender}
+                onChange={(e) => handleChange('gender', e.target.value)}
+                className="w-full bg-[#252530] text-gray-200 border border-[#333342] p-3 rounded-xl outline-none focus:border-red-500"
+              >
+                <option value="0">👩 Nữ</option>
+                <option value="1">👨 Nam</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm text-gray-400 mb-1">
+                Tuổi
+              </label>
+              <input
+                type="number"
+                min="18"
+                max="100"
+                value={form.age}
+                onChange={(e) => handleChange('age', e.target.value)}
+                required
+                className="w-full bg-[#252530] text-gray-200 border border-[#333342] p-3 rounded-xl outline-none focus:border-red-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm text-gray-400 mb-1">
+                Khu vực
+              </label>
+              <select
+                value={form.location}
+                onChange={(e) => handleChange('location', e.target.value)}
+                className="w-full bg-[#252530] text-gray-200 border border-[#333342] p-3 rounded-xl outline-none focus:border-red-500"
+              >
+                {PRESET_LOCATIONS.map((loc) => (
+                  <option key={loc} value={loc}>
+                    {loc}
+                  </option>
+                ))}
+                <option value="__OTHER__">Khu vực khác...</option>
+              </select>
+            </div>
+          </div>
+
+          {form.location === '__OTHER__' && (
+            <div>
+              <label className="block text-sm text-gray-400 mb-1">
+                Nhập tên khu vực / tỉnh thành
+              </label>
+              <input
+                type="text"
+                value={form.customLocation}
+                onChange={(e) => handleChange('customLocation', e.target.value)}
+                placeholder="VD: Cần Thơ, Hải Phòng..."
+                required
+                className="w-full bg-[#252530] text-gray-200 border border-[#333342] p-3 rounded-xl outline-none focus:border-red-500"
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="block text-sm text-gray-400 mb-1">
+              Giá mỗi giờ (VNĐ)
+            </label>
+            <input
+              type="number"
+              min="1"
+              value={form.pricePerHour}
+              onChange={(e) => handleChange('pricePerHour', e.target.value)}
+              required
+              className="w-full bg-[#252530] text-gray-200 border border-[#333342] p-3 rounded-xl outline-none focus:border-red-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm text-gray-400 mb-1">
+              Mô tả bản thân
+            </label>
+            <textarea
+              rows={4}
+              value={form.description}
+              onChange={(e) => handleChange('description', e.target.value)}
+              placeholder="Giới thiệu về bản thân và dịch vụ của bạn..."
+              className="w-full bg-[#252530] text-gray-200 border border-[#333342] p-3 rounded-xl outline-none focus:border-red-500 resize-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="w-full bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white font-bold py-3.5 rounded-xl transition-all"
+          >
+            {saving ? 'Đang lưu...' : 'Lưu thông tin'}
+          </button>
+        </form>
+
+        {/* LỊCH RẢNH */}
+        <ScheduleManager
+          key={JSON.stringify(slots)}
+          slots={slots}
+          onSave={handleSaveSlots}
+          saving={savingSlots}
+        />
+      </div>
+    </div>
+  );
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\app\(customer)\layout.tsx ====================
+import Navbar from "@/shared/components/Navbar";
+import Footer from "@/shared/components/Footer";
+
+export default function CustomerLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      <main className="flex-1">{children}</main>
+      <Footer />
+    </div>
+  );
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\app\(customer)\page.tsx ====================
+'use client';
+import { useState, useEffect } from 'react';
+import { Companion } from '@/modules/customer/types/customer.types';
+import CompanionCard from '@/modules/customer/components/CompanionCard';
+
+export default function SearchCompanionsPage() {
+  const [companions, setCompanions] = useState<Companion[]>([]);
+  const [filters, setFilters] = useState({ location: '', maxPrice: '', gender: '' });
+
+  const fetchCompanions = async () => {
+    try {
+      const params = new URLSearchParams();
+      if (filters.location) params.append('location', filters.location);
+      if (filters.maxPrice) params.append('maxPrice', filters.maxPrice);
+      if (filters.gender) params.append('gender', filters.gender);
+
+      const res = await fetch(`http://localhost:8080/api/v1/customers/companions?${params.toString()}`);
+      if (res.ok) {
+        const data = await res.json();
+        setCompanions(data);
+      }
+    } catch (error) {
+      console.error("Lỗi khi tải dữ liệu:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchCompanions();
+  }, [filters]);
+
+  return (
+    // Đổi toàn bộ nền thành màu đen nhám đặc trưng của các trang Gaming
+    <div className="min-h-screen bg-[#0b0b0f] pb-16 font-sans text-gray-200">
+      
+      {/* Banner phong cách PlayerDuo */}
+      <div className="relative bg-gradient-to-r from-red-700 to-rose-500 pt-20 pb-24 px-4 overflow-hidden shadow-2xl">
+        <div className="absolute inset-0 bg-black/20" /> {/* Overlay tối nhẹ */}
+        <div className="relative max-w-7xl mx-auto text-center">
+          <h1 className="text-4xl md:text-5xl font-black text-white mb-4 tracking-wide uppercase">
+            Thuê Bạn Đồng Hành
+          </h1>
+          <p className="text-lg text-red-100 max-w-2xl mx-auto font-medium">
+            Hàng ngàn trai xinh, gái đẹp luôn sẵn sàng trò chuyện, dạo phố và chơi game cùng bạn 24/7.
+          </p>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 -mt-10 relative z-10">
+        {/* Thanh công cụ lọc (Filter Bar) - Nổi lên trên banner */}
+        <div className="flex flex-wrap gap-4 mb-10 bg-[#1c1c24] p-5 rounded-2xl shadow-xl border border-gray-800">
+          <select 
+            className="bg-[#252530] text-gray-200 border border-[#333342] p-3.5 rounded-xl flex-1 min-w-[200px] outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all cursor-pointer hover:bg-[#2a2a38]"
+            onChange={e => setFilters({...filters, location: e.target.value})}
+          >
+            <option value="">🗺️ Tất cả khu vực</option>
+            <option value="Hồ Chí Minh">Hồ Chí Minh</option>
+            <option value="Hà Nội">Hà Nội</option>
+            <option value="Đà Nẵng">Đà Nẵng</option>
+          </select>
+
+          <select 
+            className="bg-[#252530] text-gray-200 border border-[#333342] p-3.5 rounded-xl flex-1 min-w-[200px] outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all cursor-pointer hover:bg-[#2a2a38]"
+            onChange={e => setFilters({...filters, gender: e.target.value})}
+          >
+            <option value="">⚧ Tất cả giới tính</option>
+            <option value="0">👩 Nữ</option>
+            <option value="1">👨 Nam</option>
+          </select>
+          
+          <input 
+            type="number" 
+            placeholder="💰 Mức giá tối đa (VNĐ)" 
+            className="bg-[#252530] text-gray-200 border border-[#333342] p-3.5 rounded-xl flex-1 min-w-[200px] outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all hover:bg-[#2a2a38]"
+            onChange={e => setFilters({...filters, maxPrice: e.target.value})}
+          />
+        </div>
+
+        {/* Cập nhật số lượng kết quả */}
+        <div className="mb-6 flex items-center justify-between">
+          <h2 className="text-2xl font-bold text-white">Hot Player ⚡</h2>
+          <span className="text-gray-400 text-sm">Tìm thấy {companions.length} kết quả</span>
+        </div>
+
+        {/* Danh sách Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {companions.map((comp) => (
+            <CompanionCard key={comp.id} companion={comp} />
+          ))}
+          
+          {companions.length === 0 && (
+            <div className="col-span-full text-center py-20 bg-[#1c1c24] rounded-2xl border border-dashed border-gray-700">
+              <span className="text-4xl block mb-3">👻</span>
+              <p className="text-gray-400 text-lg">Không tìm thấy người đồng hành nào phù hợp với bộ lọc.</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\app\(customer)\companions\[id]\page.tsx ====================
+'use client';
+
+import { useState, useEffect, Suspense } from 'react';
+import { useParams } from 'next/navigation';
+import Link from 'next/link';
+import BookingForm from '@/modules/customer/components/BookingForm';
+import {
+  getCompanionById,
+  getCompanionAvailableSlots,
+} from '@/modules/customer/services/customerService';
+import {
+  Companion,
+  CompanionAvailableSlot,
+} from '@/modules/customer/types/customer.types';
+import { API_BASE_URL } from '@/shared/lib/apiClient';
+
+const DAY_NAMES = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+
+function resolveAvatar(avatarUrl: string | undefined, fullName: string) {
+  if (!avatarUrl) {
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=random&size=256`;
+  }
+  return avatarUrl.startsWith('/uploads/') ? `${API_BASE_URL}${avatarUrl}` : avatarUrl;
+}
+
+function CompanionDetailContent() {
+  const params = useParams();
+  const companionId = Number(params.id);
+
+  const [companion, setCompanion] = useState<Companion | null>(null);
+  const [availableSlots, setAvailableSlots] = useState<CompanionAvailableSlot[]>([]);
+
+  useEffect(() => {
+    if (!companionId) return;
+    Promise.all([
+      getCompanionById(companionId),
+      getCompanionAvailableSlots(companionId).catch(() => [] as CompanionAvailableSlot[]),
+    ])
+      .then(([compData, slotsData]) => {
+        setCompanion(compData);
+        setAvailableSlots(slotsData || []);
+      })
+      .catch((err) => console.error('Lỗi tải chi tiết:', err));
+  }, [companionId]);
+
+  if (!companion) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-red-500 font-bold text-xl">
+        Đang tải dữ liệu...
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#0b0b0f] py-10 px-4">
+      <div className="max-w-5xl mx-auto">
+        <Link
+          href="/"
+          className="inline-flex items-center text-indigo-400 hover:text-indigo-300 font-medium mb-6 transition"
+        >
+          ← Quay lại danh sách
+        </Link>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+          {/* Cột trái: Thông tin hồ sơ người đồng hành */}
+          <div className="lg:col-span-2 bg-[#1c1c24] border border-[#2d2d3a] rounded-3xl p-8 flex flex-col sm:flex-row gap-8 shadow-xl">
+            <img
+              src={resolveAvatar(companion.avatarUrl, companion.fullName)}
+              alt={companion.fullName}
+              className="w-40 h-40 rounded-2xl object-cover border border-[#333342] shrink-0"
+            />
+            <div className="flex-1">
+              <h1 className="text-3xl font-black text-white">{companion.fullName}</h1>
+
+              <div className="flex flex-wrap gap-2 mt-3">
+                <span className="bg-rose-500/20 text-rose-400 border border-rose-500/30 px-3 py-1 rounded-full text-xs font-semibold">
+                  📍 {companion.location}
+                </span>
+                <span className="bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 px-3 py-1 rounded-full text-xs font-semibold">
+                  👤 {companion.age} tuổi
+                </span>
+                <span className="bg-amber-500/20 text-amber-400 border border-amber-500/30 px-3 py-1 rounded-full text-xs font-semibold">
+                  {companion.gender === 0 ? '♀ Nữ' : '♂ Nam'}
+                </span>
+              </div>
+
+              <div className="mt-6">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-gray-400 mb-2">
+                  Giới thiệu bản thân
+                </h2>
+                <p className="text-gray-300 leading-relaxed">
+                  {companion.description || companion.bio || 'Chưa có mô tả giới thiệu.'}
+                </p>
+              </div>
+
+              {/* Hiển thị lịch rảnh hàng tuần */}
+              <div className="mt-6 pt-5 border-t border-[#2d2d3a]">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-gray-400 mb-3">
+                  📅 Lịch rảnh hàng tuần
+                </h2>
+                {availableSlots.length === 0 ? (
+                  <p className="text-sm text-emerald-400">
+                    Linh hoạt nhận lịch tất cả các ngày trong tuần.
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {availableSlots.map((slot) => (
+                      <span
+                        key={slot.dayOfWeek}
+                        className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-xl text-xs font-semibold"
+                      >
+                        {DAY_NAMES[slot.dayOfWeek] || `Ngày ${slot.dayOfWeek}`}:{' '}
+                        {slot.startTime.slice(0, 5)} - {slot.endTime.slice(0, 5)}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Cột phải: Form đặt lịch tự gọi API */}
+          <div>
+            <BookingForm
+              companionId={companion.id}
+              companionName={companion.fullName}
+              pricePerHour={companion.pricePerHour}
+              availableSlots={availableSlots}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function CompanionDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center text-red-500 font-bold text-xl">
+          Đang tải trang...
+        </div>
+      }
+    >
+      <CompanionDetailContent />
+    </Suspense>
+  );
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\app\(customer)\history\page.tsx ====================
+'use client';
+
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import MessageBox from '@/shared/components/MessageBox';
+import PaymentModal, { OnlinePaymentMethod } from '@/modules/customer/components/PaymentModal';
+import {
+  getBookingHistory,
+  cancelBooking,
+  payBooking,
+} from '@/modules/customer/services/customerService';
+import { BookingHistory } from '@/modules/customer/types/customer.types';
+import { useAuth } from '@/shared/context/AuthContext';
+
+const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  BANK_TRANSFER: 'Chuyển khoản / QR',
+  MOMO: 'Ví MoMo',
+  VNPAY: 'VNPay',
+  CASH: 'Thanh toán trực tiếp',
+};
+
+export default function BookingHistoryPage() {
+  const [bookings, setBookings] = useState<BookingHistory[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [payingBooking, setPayingBooking] = useState<BookingHistory | null>(null);
+  const [payingSubmitting, setPayingSubmitting] = useState(false);
+  const [messageBox, setMessageBox] = useState({
+    isOpen: false,
+    message: '',
+    isSuccess: true,
+  });
+
+  const { user, isLoading } = useAuth();
+
+  useEffect(() => {
+    if (isLoading || !user) return;
+
+    let cancelled = false;
+    getBookingHistory(user.userId)
+      .then((data) => {
+        if (!cancelled) setBookings(data || []);
+      })
+      .catch((err) => console.error('Lỗi lấy lịch sử:', err))
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, isLoading]);
+
+  const handleCancelBooking = async (bookingId: number) => {
+    try {
+      const successMsg = await cancelBooking(bookingId);
+      setBookings((prev) =>
+        prev.map((b) =>
+          b.bookingId === bookingId
+            ? {
+                ...b,
+                status: 2,
+                paymentStatus: b.paymentStatus === 1 ? 2 : b.paymentStatus,
+              }
+            : b
+        )
+      );
+      setMessageBox({ isOpen: true, message: successMsg, isSuccess: true });
+    } catch (error: unknown) {
+      const errMsg =
+        error instanceof Error
+          ? error.message
+          : typeof error === 'string'
+            ? error
+            : 'Không thể hủy lịch!';
+      setMessageBox({ isOpen: true, message: errMsg, isSuccess: false });
+    }
+  };
+
+  const handleConfirmPayment = async (method: OnlinePaymentMethod) => {
+    if (!payingBooking) return;
+    setPayingSubmitting(true);
+    try {
+      const res = await payBooking(payingBooking.bookingId, method);
+      setBookings((prev) =>
+        prev.map((b) =>
+          b.bookingId === payingBooking.bookingId
+            ? {
+                ...b,
+                paymentMethod: res.paymentMethod,
+                paymentStatus: res.paymentStatus,
+                transactionCode: res.transactionCode,
+                paidAt: res.paidAt,
+              }
+            : b
+        )
+      );
+      setPayingBooking(null);
+      setMessageBox({ isOpen: true, message: res.message, isSuccess: true });
+    } catch (error: unknown) {
+      const errMsg =
+        error instanceof Error
+          ? error.message
+          : typeof error === 'string'
+            ? error
+            : 'Thanh toán thất bại!';
+      setPayingBooking(null);
+      setMessageBox({ isOpen: true, message: errMsg, isSuccess: false });
+    } finally {
+      setPayingSubmitting(false);
+    }
+  };
+
+  const renderStatus = (status: number) => {
+    switch (status) {
+      case 0:
+        return (
+          <span className="bg-yellow-500/20 text-yellow-500 border border-yellow-500/50 px-3 py-1 rounded-full text-sm font-bold">
+            ⏳ Chờ xác nhận
+          </span>
+        );
+      case 1:
+        return (
+          <span className="bg-green-500/20 text-green-400 border border-green-500/50 px-3 py-1 rounded-full text-sm font-bold">
+            ✅ Đã xác nhận
+          </span>
+        );
+      case 2:
+        return (
+          <span className="bg-red-500/20 text-red-400 border border-red-500/50 px-3 py-1 rounded-full text-sm font-bold">
+            ❌ Đã hủy
+          </span>
+        );
+      default:
+        return (
+          <span className="bg-gray-500/20 text-gray-400 border border-gray-500/50 px-3 py-1 rounded-full text-sm font-bold">
+            Không rõ
+          </span>
+        );
+    }
+  };
+
+  const renderPaymentBadge = (paymentStatus?: number, paymentMethod?: string) => {
+    const methodName = PAYMENT_METHOD_LABELS[paymentMethod || 'CASH'] || 'Thanh toán trực tiếp';
+    if (paymentStatus === 1) {
+      return (
+        <span className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 px-3 py-1 rounded-full text-xs font-semibold">
+          💳 Đã thanh toán ({methodName})
+        </span>
+      );
+    }
+    if (paymentStatus === 2) {
+      return (
+        <span className="bg-amber-500/15 text-amber-400 border border-amber-500/40 px-3 py-1 rounded-full text-xs font-semibold">
+          ↩️ Đã hoàn tiền
+        </span>
+      );
+    }
+    return (
+      <span className="bg-gray-500/15 text-gray-300 border border-gray-500/40 px-3 py-1 rounded-full text-xs font-semibold">
+        ⏳ Chưa thanh toán ({methodName})
+      </span>
+    );
+  };
+
+  if (isLoading || (user && loading)) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-red-500 font-bold text-xl">
+        Đang tải dữ liệu...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-[#0b0b0f] py-16 px-4">
+        <div className="max-w-xl mx-auto bg-[#1c1c24] border border-[#2d2d3a] rounded-3xl p-10 text-center">
+          <p className="text-gray-300 text-lg mb-6">
+            Vui lòng đăng nhập để xem lịch sử đặt lịch và thanh toán.
+          </p>
+          <Link href="/login">
+            <button className="bg-red-600 hover:bg-red-500 text-white font-bold py-3 px-8 rounded-xl transition-all">
+              Đăng nhập ngay
+            </button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#0b0b0f] py-12 px-4">
+      <div className="max-w-5xl mx-auto">
+        <h1 className="text-3xl md:text-4xl font-black text-white mb-8 border-l-4 border-red-600 pl-4">
+          LỊCH SỬ THUÊ ĐỒNG HÀNH
+        </h1>
+
+        {bookings.length === 0 ? (
+          <div className="bg-[#1c1c24] border border-[#2d2d3a] rounded-3xl p-12 text-center">
+            <p className="text-gray-400 text-lg mb-6">Bạn chưa có lịch đặt nào.</p>
+            <Link href="/">
+              <button className="bg-red-600 hover:bg-red-500 text-white font-bold py-3 px-8 rounded-xl transition-all">
+                Tìm người đồng hành ngay
+              </button>
+            </Link>
+          </div>
+        ) : (
+          <div className="grid gap-6">
+            {bookings.map((booking) => {
+              const canPay = booking.status !== 2 && booking.paymentStatus !== 1;
+              return (
+                <div
+                  key={booking.bookingId}
+                  className="bg-[#1c1c24] border border-[#2d2d3a] hover:border-red-500/50 transition-colors rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-lg"
+                >
+                  <div className="flex gap-5 items-center w-full md:w-auto">
+                    <img
+                      src={`https://ui-avatars.com/api/?name=${encodeURIComponent(booking.companionName)}&background=random`}
+                      alt="avatar"
+                      className="w-16 h-16 rounded-xl object-cover border border-[#333342]"
+                    />
+                    <div>
+                      <h3 className="text-xl font-bold text-white">{booking.companionName}</h3>
+                      <p className="text-gray-400 text-sm mt-1">Mã đơn: #{booking.bookingId}</p>
+                      {booking.transactionCode && (
+                        <p className="text-xs text-emerald-400 mt-0.5">
+                          Mã giao dịch: {booking.transactionCode}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex-1 bg-[#111116] p-4 rounded-xl border border-[#252530] w-full md:w-auto">
+                    <div className="grid grid-cols-2 gap-4 text-sm text-gray-300">
+                      <div>
+                        <span className="text-gray-500">Ngày:</span> <br />
+                        <strong>{booking.bookingDate}</strong>
+                      </div>
+                      <div>
+                        <span className="text-gray-500">Giờ bắt đầu:</span> <br />
+                        <strong>{booking.startTime.substring(0, 5)}</strong> ({booking.durationHours} giờ)
+                      </div>
+                      <div className="col-span-2 truncate">
+                        <span className="text-gray-500">Địa điểm:</span> <br />
+                        {booking.location}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-row md:flex-col justify-between items-center md:items-end w-full md:w-56 gap-2.5 flex-wrap">
+                    <div className="text-2xl font-black text-white">
+                      {booking.totalPrice.toLocaleString('vi-VN')} đ
+                    </div>
+                    <div className="flex flex-col items-end gap-1.5">
+                      {renderStatus(booking.status)}
+                      {renderPaymentBadge(booking.paymentStatus, booking.paymentMethod)}
+                    </div>
+
+                    <div className="flex gap-2 mt-1">
+                      {canPay && (
+                        <button
+                          type="button"
+                          onClick={() => setPayingBooking(booking)}
+                          className="text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 px-3.5 py-1.5 rounded-lg transition-all"
+                        >
+                          💳 Thanh toán ngay
+                        </button>
+                      )}
+
+                      {booking.status === 0 && (
+                        <button
+                          type="button"
+                          onClick={() => handleCancelBooking(booking.bookingId)}
+                          className="text-xs font-semibold text-red-400 hover:text-white bg-red-500/10 hover:bg-red-600 border border-red-500/30 px-3 py-1.5 rounded-lg transition-all"
+                        >
+                          Hủy lịch
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <PaymentModal
+        isOpen={Boolean(payingBooking)}
+        title={payingBooking ? `Thanh toán đơn #${payingBooking.bookingId}` : 'Thanh toán'}
+        subtitle={
+          payingBooking
+            ? `${payingBooking.companionName} • ${payingBooking.bookingDate} lúc ${payingBooking.startTime.slice(0, 5)}`
+            : undefined
+        }
+        amount={payingBooking?.totalPrice ?? 0}
+        processing={payingSubmitting}
+        onConfirmPaid={handleConfirmPayment}
+        onClose={() => setPayingBooking(null)}
+      />
+
+      <MessageBox
+        isOpen={messageBox.isOpen}
+        message={messageBox.message}
+        isSuccess={messageBox.isSuccess}
+        onClose={() => setMessageBox({ ...messageBox, isOpen: false })}
+      />
+    </div>
+  );
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\modules\companion\components\BookingRequestCard.tsx ====================
+import BookingStatusBadge from '@/shared/components/BookingStatusBadge';
+import { BookingRequest } from '../types/companion.types';
+
+interface Props {
+  booking: BookingRequest;
+  onConfirm: (id: number) => void;
+  onReject: (id: number) => void;
+  disabled?: boolean;
+}
+
+const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  BANK_TRANSFER: 'Chuyển khoản / QR',
+  MOMO: 'Ví MoMo',
+  VNPAY: 'VNPay',
+  CASH: 'Thanh toán trực tiếp',
+};
+
+function renderPaymentBadge(paymentStatus?: number, paymentMethod?: string) {
+  const methodLabel = PAYMENT_METHOD_LABELS[paymentMethod || 'CASH'] || 'Thanh toán trực tiếp';
+  if (paymentStatus === 1) {
+    return (
+      <span className="inline-flex items-center gap-1 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-xs font-semibold">
+        💳 Đã thanh toán ({methodLabel})
+      </span>
+    );
+  }
+  if (paymentStatus === 2) {
+    return (
+      <span className="inline-flex items-center gap-1 bg-amber-500/15 text-amber-400 border border-amber-500/30 px-2.5 py-0.5 rounded-full text-xs font-semibold">
+        ↩️ Đã hoàn tiền
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 bg-gray-500/15 text-gray-300 border border-gray-500/30 px-2.5 py-0.5 rounded-full text-xs font-semibold">
+      💵 Chưa thanh toán ({methodLabel})
+    </span>
+  );
+}
+
+export default function BookingRequestCard({ booking, onConfirm, onReject, disabled }: Props) {
+  const displayName = booking.customerName || 'Khách hàng';
+  const displayTime = booking.startTime ? booking.startTime.substring(0, 5) : '--:--';
+  const displayPrice = Number(booking.totalPrice ?? 0).toLocaleString('vi-VN');
+
+  return (
+    <div className="bg-[#1c1c24] border border-[#2d2d3a] rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-lg hover:border-red-500/30 transition-colors">
+
+      {/* Thông tin khách hàng */}
+      <div className="flex gap-4 items-center">
+        <img
+          src={`https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=random`}
+          alt="avatar"
+          className="w-14 h-14 rounded-xl object-cover border border-[#333342]"
+        />
+        <div>
+          <h3 className="text-lg font-bold text-white">{displayName}</h3>
+          <p className="text-gray-400 text-sm">Mã đơn: #{booking.bookingId}</p>
+          {booking.transactionCode && (
+            <p className="text-xs text-emerald-400 mt-0.5">Mã GD: {booking.transactionCode}</p>
+          )}
+        </div>
+      </div>
+
+      {/* Chi tiết lịch */}
+      <div className="flex-1 bg-[#111116] p-4 rounded-xl border border-[#252530] w-full md:w-auto">
+        <div className="grid grid-cols-2 gap-3 text-sm text-gray-300">
+          <div>
+            <span className="text-gray-500">Ngày:</span> <br />
+            <strong>{booking.bookingDate}</strong>
+          </div>
+          <div>
+            <span className="text-gray-500">Giờ:</span> <br />
+            <strong>{displayTime}</strong> ({booking.durationHours}h)
+          </div>
+          <div className="col-span-2 truncate">
+            <span className="text-gray-500">Địa điểm:</span> <br />
+            {booking.location || 'Chưa cập nhật'}
+          </div>
+        </div>
+      </div>
+
+      {/* Giá & Hành động */}
+      <div className="flex flex-col items-end gap-2.5 w-full md:w-auto">
+        <div className="text-xl font-black text-white">
+          {displayPrice} đ
+        </div>
+
+        <div className="flex flex-wrap justify-end gap-2">
+          <BookingStatusBadge status={booking.status} />
+          {renderPaymentBadge(booking.paymentStatus, booking.paymentMethod)}
+        </div>
+
+        {booking.status === 0 && (
+          <div className="flex gap-3 mt-1">
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => onConfirm(booking.bookingId)}
+              className="bg-green-600 hover:bg-green-500 disabled:opacity-50 text-white font-bold px-5 py-2.5 rounded-xl transition-all shadow-[0_0_10px_rgba(34,197,94,0.2)] hover:shadow-[0_0_15px_rgba(34,197,94,0.4)]"
+            >
+              ✅ Xác nhận
+            </button>
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => onReject(booking.bookingId)}
+              className="bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white font-bold px-5 py-2.5 rounded-xl transition-all shadow-[0_0_10px_rgba(239,68,68,0.2)] hover:shadow-[0_0_15px_rgba(239,68,68,0.4)]"
+            >
+              ❌ Từ chối
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\modules\companion\components\CompanionAuthGuard.tsx ====================
+'use client';
+
+import Link from 'next/link';
+import { useAuth } from '@/shared/context/AuthContext';
+
+export default function CompanionAuthGuard({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const { user, isLoading, logout } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="p-8 text-gray-300 font-medium">
+        Đang kiểm tra tài khoản người đồng hành...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="p-8 max-w-xl">
+        <div className="rounded-2xl border border-red-500/30 bg-[#1c1c24] p-6 space-y-4">
+          <h2 className="text-xl font-bold text-white">Chưa đăng nhập</h2>
+          <p className="text-gray-400 text-sm">
+            Bạn cần đăng nhập tài khoản Người đồng hành (COMPANION) để quản lý lịch đặt và hồ sơ.
+          </p>
+          <div className="flex gap-3">
+            <Link
+              href="/login"
+              className="bg-red-600 hover:bg-red-500 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition-all"
+            >
+              Đăng nhập ngay
+            </Link>
+            <Link
+              href="/"
+              className="bg-[#252530] hover:bg-[#333342] text-gray-300 font-semibold px-5 py-2.5 rounded-xl text-sm transition-all"
+            >
+              Về trang khách
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (user.role?.toUpperCase() !== 'COMPANION') {
+    return (
+      <div className="p-8 max-w-xl">
+        <div className="rounded-2xl border border-amber-500/40 bg-[#1c1c24] p-6 space-y-4">
+          <h2 className="text-xl font-bold text-amber-400">
+            Sai loại tài khoản
+          </h2>
+          <p className="text-gray-300 text-sm leading-relaxed">
+            Bạn đang đăng nhập bằng tài khoản Khách hàng (<strong>{user.email}</strong>).
+            Vui lòng đăng xuất và đăng nhập lại bằng tài khoản <strong>Người đồng hành (COMPANION)</strong>.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={logout}
+              className="bg-red-600 hover:bg-red-500 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition-all"
+            >
+              Đăng xuất &amp; Đổi tài khoản
+            </button>
+            <Link
+              href="/"
+              className="bg-[#252530] hover:bg-[#333342] text-gray-300 font-semibold px-5 py-2.5 rounded-xl text-sm transition-all"
+            >
+              Về trang khách
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\modules\companion\components\CompanionSidebar.tsx ====================
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useAuth } from '@/shared/context/AuthContext';
+
+const navItems = [
+  { href: '/companion/dashboard', label: '📊 Thống kê', icon: '📊' },
+  { href: '/companion/bookings', label: '📋 Quản lý lịch', icon: '📋' },
+  { href: '/companion/profile', label: '👤 Hồ sơ', icon: '👤' },
+];
+
+export default function CompanionSidebar() {
+  const pathname = usePathname();
+  const { user, logout } = useAuth();
+
+  return (
+    <aside className="w-64 min-h-screen bg-[#111116] border-r border-[#1c1c24] flex flex-col">
+      {/* Logo */}
+      <div className="p-6 border-b border-[#1c1c24]">
+        <Link href="/" className="flex items-center gap-2">
+          <span className="text-red-500 text-2xl">🎮</span>
+          <div>
+            <span className="text-white font-black text-lg tracking-wider block">T-COMPANION</span>
+            <span className="text-gray-500 text-xs">Trang quản trị</span>
+          </div>
+        </Link>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 p-4 space-y-2">
+        {navItems.map((item) => {
+          const isActive = pathname === item.href;
+          return (
+            <Link key={item.href} href={item.href}>
+              <div
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all cursor-pointer
+                  ${isActive
+                    ? 'bg-red-600/20 text-red-400 border border-red-500/30'
+                    : 'text-gray-400 hover:bg-[#1c1c24] hover:text-white'
+                  }`}
+              >
+                <span className="text-lg">{item.icon}</span>
+                <span>{item.label.replace(item.icon + ' ', '')}</span>
+              </div>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Footer sidebar */}
+      <div className="p-4 border-t border-[#1c1c24] space-y-2">
+        {user && (
+          <div className="px-4 py-2 rounded-xl bg-[#181820] border border-[#252530]">
+            <p className="text-xs font-semibold text-white truncate">{user.fullName}</p>
+            <p className="text-[11px] text-gray-400 truncate">{user.email}</p>
+          </div>
+        )}
+
+        <Link href="/">
+          <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-400 hover:text-white hover:bg-[#1c1c24] transition-all cursor-pointer text-sm">
+            <span>🏠</span>
+            <span>Về trang khách</span>
+          </div>
+        </Link>
+
+        {user && (
+          <button
+            type="button"
+            onClick={logout}
+            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all text-sm font-medium"
+          >
+            <span>🚪</span>
+            <span>Đăng xuất</span>
+          </button>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\modules\companion\components\ScheduleManager.tsx ====================
+'use client';
+
+import { useState } from 'react';
+import type { AvailableSlot } from '../types/companion.types';
+
+interface Props {
+  slots: AvailableSlot[];
+  onSave: (slots: AvailableSlot[]) => Promise<void>;
+  saving: boolean;
+}
+
+const DAYS = [
+  'Chủ nhật',
+  'Thứ 2',
+  'Thứ 3',
+  'Thứ 4',
+  'Thứ 5',
+  'Thứ 6',
+  'Thứ 7',
+];
+
+function normalizeTime(value: string): string {
+  return value ? value.slice(0, 5) : '';
+}
+
+export default function ScheduleManager({
+  slots,
+  onSave,
+  saving,
+}: Props) {
+  const [localSlots, setLocalSlots] = useState<AvailableSlot[]>(() =>
+    (slots || []).map((slot) => ({
+      ...slot,
+      startTime: normalizeTime(slot.startTime),
+      endTime: normalizeTime(slot.endTime),
+    }))
+  );
+  const [validationError, setValidationError] = useState('');
+
+  // Bật hoặc tắt ngày rảnh
+  const toggleDay = (dayIndex: number) => {
+    setValidationError('');
+    setLocalSlots((prev) => {
+      const exists = prev.some((slot) => slot.dayOfWeek === dayIndex);
+
+      if (exists) {
+        return prev.filter((slot) => slot.dayOfWeek !== dayIndex);
+      }
+
+      return [
+        ...prev,
+        {
+          dayOfWeek: dayIndex,
+          startTime: '08:00',
+          endTime: '22:00',
+        },
+      ].sort((a, b) => a.dayOfWeek - b.dayOfWeek);
+    });
+  };
+
+  // Thay đổi giờ bắt đầu hoặc kết thúc
+  const updateSlot = (
+    dayIndex: number,
+    field: 'startTime' | 'endTime',
+    value: string
+  ) => {
+    setValidationError('');
+    setLocalSlots((prev) =>
+      prev.map((slot) =>
+        slot.dayOfWeek === dayIndex
+          ? { ...slot, [field]: normalizeTime(value) }
+          : slot
+      )
+    );
+  };
+
+  // Kiểm tra và lưu lịch
+  const handleSave = async () => {
+    setValidationError('');
+    const normalized = localSlots.map((slot) => ({
+      ...slot,
+      startTime: normalizeTime(slot.startTime),
+      endTime: normalizeTime(slot.endTime),
+    }));
+
+    for (const slot of normalized) {
+      if (!slot.startTime || !slot.endTime || slot.startTime >= slot.endTime) {
+        setValidationError(`Khung giờ của ${DAYS[slot.dayOfWeek]} không hợp lệ (giờ kết thúc phải sau giờ bắt đầu).`);
+        return;
+      }
+    }
+
+    await onSave(normalized);
+  };
+
+  return (
+    <div className="bg-[#1c1c24] border border-[#2d2d3a] rounded-2xl p-6 space-y-5">
+      <div>
+        <h3 className="text-lg font-bold text-white">
+          📅 Lịch rảnh của tôi
+        </h3>
+        <p className="text-gray-400 text-sm mt-1">
+          Chọn những ngày và khung giờ bạn có thể nhận lịch. Khách hàng chỉ có thể đặt trong các ngày và khung giờ đã chọn (nếu bỏ chọn tất cả, khách có thể đặt mọi ngày còn trống).
+        </p>
+      </div>
+
+      {validationError && (
+        <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">
+          {validationError}
+        </div>
+      )}
+
+      <div className="space-y-4">
+        {DAYS.map((day, index) => {
+          const slot = localSlots.find((item) => item.dayOfWeek === index);
+          const checked = Boolean(slot);
+
+          return (
+            <div
+              key={index}
+              className="rounded-xl border border-[#333342] bg-[#252530] p-4"
+            >
+              <label className="flex items-center gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  disabled={saving}
+                  onChange={() => toggleDay(index)}
+                  className="w-4 h-4 accent-red-500"
+                />
+
+                <span className="text-white font-semibold">{day}</span>
+
+                <span className={`ml-auto text-sm ${checked ? 'text-emerald-400' : 'text-gray-400'}`}>
+                  {checked ? 'Có thể nhận lịch' : 'Nghỉ'}
+                </span>
+              </label>
+
+              {slot && (
+                <div className="grid grid-cols-2 gap-3 mt-4">
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">
+                      Giờ bắt đầu
+                    </label>
+                    <input
+                      type="time"
+                      value={normalizeTime(slot.startTime)}
+                      disabled={saving}
+                      onChange={(e) =>
+                        updateSlot(index, 'startTime', e.target.value)
+                      }
+                      className="w-full bg-[#1c1c24] text-white border border-[#444454] p-2 rounded-lg outline-none focus:border-red-500 disabled:opacity-50"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">
+                      Giờ kết thúc
+                    </label>
+                    <input
+                      type="time"
+                      value={normalizeTime(slot.endTime)}
+                      disabled={saving}
+                      onChange={(e) =>
+                        updateSlot(index, 'endTime', e.target.value)
+                      }
+                      className="w-full bg-[#1c1c24] text-white border border-[#444454] p-2 rounded-lg outline-none focus:border-red-500 disabled:opacity-50"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <button
+        type="button"
+        onClick={handleSave}
+        disabled={saving}
+        className="w-full bg-red-600 hover:bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-xl transition-all"
+      >
+        {saving ? 'Đang lưu lịch rảnh...' : 'Lưu lịch rảnh'}
+      </button>
+    </div>
+  );
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\modules\companion\services\companionService.ts ====================
+import { apiClient } from '@/shared/lib/apiClient';
+import { CompanionProfile, RevenueStats, BookingRequest, AvailableSlot } from '../types/companion.types';
+
+// Lấy thống kê doanh thu
+export async function getRevenueStats(companionId: number) {
+  return apiClient.get<RevenueStats>(`/api/v1/companions/${companionId}/stats`);
+}
+
+// Lấy danh sách đơn đặt lịch cần duyệt
+export async function getBookingRequests(companionId: number) {
+  return apiClient.get<BookingRequest[]>(`/api/v1/companions/${companionId}/bookings`);
+}
+
+// Xác nhận đơn đặt lịch
+export async function confirmBooking(bookingId: number) {
+  return apiClient.put<string>(`/api/v1/companions/bookings/${bookingId}/confirm`, {});
+}
+
+// Từ chối đơn đặt lịch
+export async function rejectBooking(bookingId: number) {
+  return apiClient.put<string>(`/api/v1/companions/bookings/${bookingId}/reject`, {});
+}
+
+// Lấy hồ sơ người đồng hành
+export async function getCompanionProfile(companionId: number) {
+  return apiClient.get<CompanionProfile>(`/api/v1/companions/${companionId}/profile`);
+}
+
+// Cập nhật hồ sơ (giá, ảnh, mô tả)
+export async function updateCompanionProfile(companionId: number, data: Partial<CompanionProfile>) {
+  return apiClient.put<string>(`/api/v1/companions/${companionId}/profile`, data);
+}
+
+// Tải lên tệp ảnh đại diện
+export async function uploadCompanionAvatar(companionId: number, file: File) {
+  const formData = new FormData();
+  formData.append('file', file);
+  return apiClient.postForm<{ avatarUrl: string }>(`/api/v1/companions/${companionId}/avatar`, formData);
+}
+
+// Lấy lịch rảnh
+export async function getAvailableSlots(companionId: number) {
+  return apiClient.get<AvailableSlot[]>(`/api/v1/companions/${companionId}/slots`);
+}
+
+// Cập nhật lịch rảnh
+export async function updateAvailableSlots(companionId: number, slots: AvailableSlot[]) {
+  return apiClient.put<string>(`/api/v1/companions/${companionId}/slots`, slots);
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\modules\companion\types\companion.types.ts ====================
+import { BookingStatus } from '@/shared/types/common.types';
+
+// Interface thống kê doanh thu
+export interface RevenueStats {
+  totalEarnings: number;
+  completedBookings: number;
+  pendingBookings: number;
+  cancelledBookings: number;
+}
+
+// Interface hồ sơ người đồng hành (dùng trong trang quản lý)
+export interface CompanionProfile {
+  id: number;
+  fullName: string;
+  email?: string;
+  phone?: string;
+  gender: number; // 0: Nữ, 1: Nam
+  age: number;
+  location: string;
+  pricePerHour: number;
+  avatarUrl: string;
+  description?: string;
+  isAvailable: boolean;
+}
+
+// Interface đơn đặt lịch (dùng trong trang duyệt lịch)
+export interface BookingRequest {
+  bookingId: number;
+  customerName: string;
+  bookingDate: string;
+  startTime: string;
+  durationHours: number;
+  location: string;
+  totalPrice: number;
+  status: BookingStatus;
+  paymentMethod?: string;
+  paymentStatus?: number; // 0: Chưa thanh toán, 1: Đã thanh toán, 2: Đã hoàn tiền
+  transactionCode?: string;
+  paidAt?: string;
+}
+
+// Interface khung giờ rảnh
+export interface AvailableSlot {
+  dayOfWeek: number; // 0: Chủ nhật, 1-6: Thứ 2 - Thứ 7
+  startTime: string;
+  endTime: string;
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\modules\customer\components\BookingForm.tsx ====================
+'use client';
+
+import { useState, useEffect } from 'react';
+import MessageBox from '@/shared/components/MessageBox';
+import PaymentModal, { OnlinePaymentMethod } from '@/modules/customer/components/PaymentModal';
+import { createBooking, getBookedSlots } from '@/modules/customer/services/customerService';
+import { CompanionAvailableSlot } from '@/modules/customer/types/customer.types';
+import { useAuth } from '@/shared/context/AuthContext';
+import { useRouter } from 'next/navigation';
+
+interface Props {
+  companionId: number;
+  companionName?: string;
+  pricePerHour: number;
+  availableSlots?: CompanionAvailableSlot[];
+}
+
+type PaymentMethodOption = OnlinePaymentMethod | 'CASH';
+
+const DAY_NAMES = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+
+function toMinutes(timeStr: string): number {
+  const [h, m] = timeStr.slice(0, 5).split(':').map(Number);
+  return h * 60 + m;
+}
+
+function getLocalTodayString(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export default function BookingForm({
+  companionId,
+  companionName,
+  pricePerHour,
+  availableSlots = [],
+}: Props) {
+  const [form, setForm] = useState({
+    date: '',
+    time: '',
+    hours: 1,
+    location: '',
+  });
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodOption>('BANK_TRANSFER');
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [bookedSlots, setBookedSlots] = useState<string[]>([]);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [submitting, setSubmitting] = useState(false);
+  const [messageBox, setMessageBox] = useState({
+    isOpen: false,
+    message: '',
+    isSuccess: true,
+  });
+
+  const todayStr = getLocalTodayString();
+
+  // Tự động gọi API lấy các khung giờ đã bận mỗi khi đổi ngày hẹn
+  useEffect(() => {
+    if (!companionId || !form.date) {
+      return;
+    }
+
+    let cancelled = false;
+    getBookedSlots(companionId, form.date)
+      .then((slots) => {
+        if (!cancelled) setBookedSlots(slots);
+      })
+      .catch(() => {
+        if (!cancelled) setBookedSlots([]);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [companionId, form.date]);
+
+  const { user } = useAuth();
+  const router = useRouter();
+
+  const isPastDate = Boolean(form.date && form.date < todayStr);
+  const isPastTimeToday = (() => {
+    if (!form.date || !form.time || form.date !== todayStr) return false;
+    const chosenDateTime = new Date(`${form.date}T${form.time}:00`);
+    return chosenDateTime.getTime() <= nowMs;
+  })();
+
+  const selectedDayOfWeek = form.date ? new Date(`${form.date}T00:00:00`).getDay() : null;
+  const hasScheduleConfigured = availableSlots.length > 0;
+  const matchingSlot =
+    selectedDayOfWeek !== null && hasScheduleConfigured
+      ? availableSlots.find((s) => s.dayOfWeek === selectedDayOfWeek) || null
+      : null;
+  const isDayUnavailable = Boolean(form.date && !isPastDate && hasScheduleConfigured && !matchingSlot);
+
+  const isTimeOutsideSlot = (() => {
+    if (!matchingSlot || !form.time || !form.hours || form.hours < 1) return false;
+    const reqStart = toMinutes(form.time);
+    const reqEnd = reqStart + form.hours * 60;
+    const slotStart = toMinutes(matchingSlot.startTime);
+    const slotEnd = toMinutes(matchingSlot.endTime);
+    return reqStart < slotStart || reqEnd > slotEnd;
+  })();
+
+  const submitBooking = async (chosenMethod: PaymentMethodOption, paidNow: boolean) => {
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const successMsg = await createBooking({
+        companionId,
+        customerId: user.userId,
+        bookingDate: form.date,
+        startTime: form.time + ':00',
+        durationHours: form.hours,
+        location: form.location,
+        totalPrice: pricePerHour * form.hours,
+        paymentMethod: chosenMethod,
+        paidNow,
+      });
+
+      setShowPaymentModal(false);
+      setMessageBox({
+        isOpen: true,
+        message: successMsg,
+        isSuccess: true,
+      });
+
+      // Cập nhật lại danh sách khung giờ bận ngay sau khi đặt thành công
+      const updatedSlots = await getBookedSlots(companionId, form.date);
+      setBookedSlots(updatedSlots);
+
+      // Reset giờ và địa điểm sau khi đặt xong
+      setForm((prev) => ({ ...prev, time: '', location: '' }));
+    } catch (error: unknown) {
+      const errMsg =
+        error instanceof Error
+          ? error.message
+          : typeof error === 'string'
+            ? error
+            : 'Có lỗi xảy ra khi đặt lịch!';
+      setShowPaymentModal(false);
+      setMessageBox({
+        isOpen: true,
+        message: errMsg,
+        isSuccess: false,
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Kiểm tra dữ liệu trước khi đặt lịch / mở modal thanh toán
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!form.date || !form.time || !form.location.trim()) {
+      setMessageBox({
+        isOpen: true,
+        message: 'Vui lòng điền đầy đủ ngày, giờ và địa điểm!',
+        isSuccess: false,
+      });
+      return;
+    }
+
+    if (isPastDate) {
+      setMessageBox({
+        isOpen: true,
+        message: 'Không thể đặt lịch cho ngày đã qua!',
+        isSuccess: false,
+      });
+      return;
+    }
+
+    if (isPastTimeToday) {
+      setMessageBox({
+        isOpen: true,
+        message: 'Không thể đặt lịch cho khung giờ đã qua!',
+        isSuccess: false,
+      });
+      return;
+    }
+
+    if (isDayUnavailable && selectedDayOfWeek !== null) {
+      setMessageBox({
+        isOpen: true,
+        message: `Người đồng hành không nhận lịch vào ${DAY_NAMES[selectedDayOfWeek]}. Vui lòng chọn ngày khác!`,
+        isSuccess: false,
+      });
+      return;
+    }
+
+    if (matchingSlot && isTimeOutsideSlot) {
+      setMessageBox({
+        isOpen: true,
+        message: `Khung giờ đặt phải nằm trong lịch rảnh (${matchingSlot.startTime.slice(0, 5)} - ${matchingSlot.endTime.slice(0, 5)})!`,
+        isSuccess: false,
+      });
+      return;
+    }
+
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+
+    if (paymentMethod === 'CASH') {
+      await submitBooking('CASH', false);
+      return;
+    }
+
+    setShowPaymentModal(true);
+  };
+
+  const totalAmount = pricePerHour * form.hours;
+
+  return (
+    <>
+      <div className="bg-white rounded-3xl p-6 shadow-xl border border-gray-100 sticky top-10 text-gray-900">
+        <div className="text-2xl font-bold text-gray-900 mb-1">
+          {pricePerHour.toLocaleString('vi-VN')} đ{' '}
+          <span className="text-base font-normal text-gray-500">/ giờ</span>
+        </div>
+        <hr className="my-6 border-gray-100" />
+
+        <form className="space-y-4" onSubmit={handleSubmit}>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Ngày hẹn</label>
+            <input
+              type="date"
+              min={todayStr}
+              value={form.date}
+              className="w-full border border-gray-300 p-3 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
+              onChange={(e) => {
+                const nextDate = e.target.value;
+                setNowMs(Date.now());
+                setForm({ ...form, date: nextDate });
+                if (!nextDate) setBookedSlots([]);
+              }}
+            />
+
+            {/* Hiển thị lịch rảnh và khung giờ đã bận trong ngày */}
+            {form.date && (
+              <div className="mt-2 p-3 rounded-xl bg-gray-50 border border-gray-200 text-xs space-y-2">
+                {isPastDate ? (
+                  <span className="text-red-600 font-semibold block">
+                    ❌ Ngày {form.date} đã qua. Vui lòng chọn từ hôm nay ({todayStr}) trở đi!
+                  </span>
+                ) : isDayUnavailable && selectedDayOfWeek !== null ? (
+                  <span className="text-red-600 font-semibold block">
+                    ❌ Người đồng hành nghỉ vào {DAY_NAMES[selectedDayOfWeek]} ({form.date}). Vui lòng chọn ngày khác!
+                  </span>
+                ) : (
+                  <>
+                    {matchingSlot && (
+                      <div className="text-indigo-700 font-semibold">
+                        🕒 Lịch rảnh {DAY_NAMES[selectedDayOfWeek!]}:{' '}
+                        {matchingSlot.startTime.slice(0, 5)} - {matchingSlot.endTime.slice(0, 5)}
+                      </div>
+                    )}
+
+                    {bookedSlots.length === 0 ? (
+                      <span className="text-emerald-600 font-semibold block">
+                        ✅ Chưa có đơn đặt nào trong ngày {form.date}.
+                      </span>
+                    ) : (
+                      <div>
+                        <span className="text-amber-700 font-semibold block mb-1.5">
+                          ⚠️ Khung giờ đã có người đặt:
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {bookedSlots.map((slot, idx) => (
+                            <span
+                              key={idx}
+                              className="bg-red-100 text-red-700 border border-red-200 px-2 py-0.5 rounded-md font-semibold"
+                            >
+                              {slot}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="flex gap-4">
+            <div className="flex-1">
+              <label className="block text-sm font-medium text-gray-700 mb-1">Giờ hẹn</label>
+              <input
+                type="time"
+                value={form.time}
+                min={matchingSlot ? matchingSlot.startTime.slice(0, 5) : undefined}
+                max={matchingSlot ? matchingSlot.endTime.slice(0, 5) : undefined}
+                className="w-full border border-gray-300 p-3 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
+                onChange={(e) => {
+                  setNowMs(Date.now());
+                  setForm({ ...form, time: e.target.value });
+                }}
+              />
+            </div>
+            <div className="flex-1">
+              <label className="block text-sm font-medium text-gray-700 mb-1">Thời lượng (Giờ)</label>
+              <input
+                type="number"
+                min="1"
+                max="24"
+                value={form.hours}
+                className="w-full border border-gray-300 p-3 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
+                onChange={(e) => setForm({ ...form, hours: Math.max(1, Number(e.target.value) || 1) })}
+              />
+            </div>
+          </div>
+
+          {isPastTimeToday && (
+            <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl p-2.5 font-medium">
+              ⚠️ Khung giờ đã qua so với thời điểm hiện tại. Vui lòng chọn giờ ở tương lai!
+            </div>
+          )}
+
+          {isTimeOutsideSlot && matchingSlot && (
+            <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl p-2.5 font-medium">
+              ⚠️ Giờ hẹn + thời lượng vượt quá lịch rảnh ({matchingSlot.startTime.slice(0, 5)} - {matchingSlot.endTime.slice(0, 5)}).
+            </div>
+          )}
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Địa điểm gặp mặt</label>
+            <input
+              type="text"
+              value={form.location}
+              placeholder="Quán cafe, rạp phim..."
+              className="w-full border border-gray-300 p-3 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
+              onChange={(e) => setForm({ ...form, location: e.target.value })}
+            />
+          </div>
+
+          {/* Phương thức thanh toán */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Phương thức thanh toán
+            </label>
+            <select
+              value={paymentMethod}
+              onChange={(e) => setPaymentMethod(e.target.value as PaymentMethodOption)}
+              className="w-full border border-gray-300 p-3 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none bg-white"
+            >
+              <option value="BANK_TRANSFER">🏦 Chuyển khoản / QR VietQR</option>
+              <option value="MOMO">📱 Ví MoMo</option>
+              <option value="VNPAY">💳 VNPay QR</option>
+              <option value="CASH">💵 Thanh toán trực tiếp khi gặp</option>
+            </select>
+          </div>
+
+          <div className="bg-gray-50 p-4 rounded-xl mt-6 flex justify-between items-center">
+            <span className="font-medium text-gray-600">Tổng tiền tạm tính:</span>
+            <span className="text-xl font-bold text-indigo-600">
+              {totalAmount.toLocaleString('vi-VN')} đ
+            </span>
+          </div>
+
+          <button
+            type="submit"
+            disabled={
+              submitting ||
+              isPastDate ||
+              isPastTimeToday ||
+              isDayUnavailable ||
+              isTimeOutsideSlot
+            }
+            className="w-full bg-gradient-to-r from-red-600 to-rose-600 text-white font-bold py-4 rounded-xl shadow-[0_0_15px_rgba(220,38,38,0.3)] hover:shadow-[0_0_20px_rgba(220,38,38,0.6)] hover:scale-[0.98] transition-all mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {submitting
+              ? 'Đang xử lý...'
+              : paymentMethod === 'CASH'
+                ? 'Xác nhận Đặt lịch'
+                : 'Đặt lịch & Thanh toán'}
+          </button>
+        </form>
+      </div>
+
+      <PaymentModal
+        isOpen={showPaymentModal}
+        title="Thanh toán đặt lịch"
+        subtitle={
+          companionName
+            ? `${companionName} • ${form.date} lúc ${form.time} (${form.hours}h)`
+            : `${form.date} lúc ${form.time} (${form.hours}h)`
+        }
+        amount={totalAmount}
+        initialMethod={paymentMethod === 'CASH' ? 'BANK_TRANSFER' : paymentMethod}
+        processing={submitting}
+        allowPayLater
+        onConfirmPaid={(method) => submitBooking(method, true)}
+        onPayLater={(method) => submitBooking(method, false)}
+        onClose={() => setShowPaymentModal(false)}
+      />
+
+      <MessageBox
+        isOpen={messageBox.isOpen}
+        message={messageBox.message}
+        isSuccess={messageBox.isSuccess}
+        onClose={() => setMessageBox({ ...messageBox, isOpen: false })}
+      />
+    </>
+  );
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\modules\customer\components\CompanionCard.tsx ====================
+import { Companion } from '../types/customer.types';
+import Link from 'next/link';
+import { API_BASE_URL } from '@/shared/lib/apiClient';
+
+function resolveAvatar(avatarUrl: string | undefined, fullName: string) {
+  if (!avatarUrl) {
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=random`;
+  }
+  return avatarUrl.startsWith('/uploads/') ? `${API_BASE_URL}${avatarUrl}` : avatarUrl;
+}
+
+export default function CompanionCard({ companion }: { companion: Companion }) {
+  return (
+    <div className="group bg-[#1c1c24] border border-[#2d2d3a] rounded-2xl overflow-hidden shadow-lg hover:shadow-red-500/20 hover:border-red-500/50 transition-all duration-300 flex flex-col h-full relative">
+      
+      {/* Ảnh đại diện & Gradient Overlay */}
+      <div className="h-64 relative overflow-hidden bg-[#111116]">
+        <img 
+          src={resolveAvatar(companion.avatarUrl, companion.fullName)} 
+          alt={companion.fullName} 
+          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
+        />
+        {/* Lớp gradient đen mờ từ dưới lên để chữ không bị chìm */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#1c1c24] via-transparent to-transparent" />
+        
+        {/* Giá tiền nổi bật (Góc trên phải) */}
+        <div className="absolute top-3 right-3 bg-red-600/90 backdrop-blur-md px-3 py-1.5 rounded-lg text-sm font-bold text-white shadow-md">
+          {companion.pricePerHour.toLocaleString('vi-VN')} đ/h
+        </div>
+      </div>
+      
+      {/* Thông tin */}
+      <div className="p-5 flex flex-col flex-grow relative z-10 -mt-6">
+        <h3 className="text-xl font-bold text-white mb-1 truncate drop-shadow-md">
+          {companion.fullName}
+        </h3>
+        
+        <div className="flex flex-wrap items-center text-gray-400 text-xs font-medium gap-2 mt-2">
+          <span className="bg-[#252530] px-2 py-1 rounded-md border border-[#333342]">📍 {companion.location}</span>
+          <span className="bg-[#252530] px-2 py-1 rounded-md border border-[#333342]">👤 {companion.age}T</span>
+          <span className="bg-[#252530] px-2 py-1 rounded-md border border-[#333342]">
+            {companion.gender === 0 ? '♀ Nữ' : '♂ Nam'}
+          </span>
+        </div>
+
+        {/* Nút bấm (Đẩy xuống dưới cùng) */}
+        <div className="mt-auto pt-6">
+          <Link href={`/companions/${companion.id}`}>
+            <button className="w-full bg-red-600 text-white font-bold py-3 rounded-xl hover:bg-red-500 hover:shadow-[0_0_15px_rgba(220,38,38,0.5)] transition-all duration-300">
+              Thuê ngay
+            </button>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\modules\customer\components\FilterBar.tsx ====================
+// FilterBar - Thanh lọc khu vực, giới tính, giá
+
+interface Filters {
+  location: string;
+  maxPrice: string;
+  gender: string;
+}
+
+interface Props {
+  filters: Filters;
+  onChange: (filters: Filters) => void;
+}
+
+export default function FilterBar({ filters, onChange }: Props) {
+  return (
+    <div className="flex flex-wrap gap-4 mb-10 bg-[#1c1c24] p-5 rounded-2xl shadow-xl border border-gray-800">
+      <select
+        value={filters.location}
+        className="bg-[#252530] text-gray-200 border border-[#333342] p-3.5 rounded-xl flex-1 min-w-[200px] outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all cursor-pointer hover:bg-[#2a2a38]"
+        onChange={e => onChange({ ...filters, location: e.target.value })}
+      >
+        <option value="">🗺️ Tất cả khu vực</option>
+        <option value="Hồ Chí Minh">Hồ Chí Minh</option>
+        <option value="Hà Nội">Hà Nội</option>
+        <option value="Đà Nẵng">Đà Nẵng</option>
+      </select>
+
+      <select
+        value={filters.gender}
+        className="bg-[#252530] text-gray-200 border border-[#333342] p-3.5 rounded-xl flex-1 min-w-[200px] outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all cursor-pointer hover:bg-[#2a2a38]"
+        onChange={e => onChange({ ...filters, gender: e.target.value })}
+      >
+        <option value="">⚧ Tất cả giới tính</option>
+        <option value="0">👩 Nữ</option>
+        <option value="1">👨 Nam</option>
+      </select>
+
+      <input
+        type="number"
+        value={filters.maxPrice}
+        placeholder="💰 Mức giá tối đa (VNĐ)"
+        className="bg-[#252530] text-gray-200 border border-[#333342] p-3.5 rounded-xl flex-1 min-w-[200px] outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all hover:bg-[#2a2a38]"
+        onChange={e => onChange({ ...filters, maxPrice: e.target.value })}
+      />
+    </div>
+  );
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\modules\customer\components\PaymentModal.tsx ====================
+'use client';
+
+import { useState } from 'react';
+
+export type OnlinePaymentMethod = 'BANK_TRANSFER' | 'MOMO' | 'VNPAY';
+
+interface Props {
+  isOpen: boolean;
+  title?: string;
+  subtitle?: string;
+  amount: number;
+  initialMethod?: OnlinePaymentMethod;
+  processing?: boolean;
+  allowPayLater?: boolean;
+  onConfirmPaid: (method: OnlinePaymentMethod) => Promise<void> | void;
+  onPayLater?: (method: OnlinePaymentMethod) => Promise<void> | void;
+  onClose: () => void;
+}
+
+const METHODS: {
+  id: OnlinePaymentMethod;
+  label: string;
+  icon: string;
+  accountTitle: string;
+  accountNumber: string;
+  accountOwner: string;
+}[] = [
+  {
+    id: 'BANK_TRANSFER',
+    label: 'Chuyển khoản / QR',
+    icon: '🏦',
+    accountTitle: 'Ngân hàng Vietcombank (VietQR)',
+    accountNumber: '1029 8888 6868',
+    accountOwner: 'CONG TY T-COMPANION',
+  },
+  {
+    id: 'MOMO',
+    label: 'Ví MoMo',
+    icon: '📱',
+    accountTitle: 'Ví điện tử MoMo',
+    accountNumber: '0909 888 999',
+    accountOwner: 'T-COMPANION PAY',
+  },
+  {
+    id: 'VNPAY',
+    label: 'VNPay QR',
+    icon: '💳',
+    accountTitle: 'Cổng thanh toán VNPay',
+    accountNumber: 'VNPAY-TCOMPANION-2026',
+    accountOwner: 'T-COMPANION VN',
+  },
+];
+
+export default function PaymentModal({
+  isOpen,
+  title = 'Thanh toán đơn đặt lịch',
+  subtitle,
+  amount,
+  initialMethod = 'BANK_TRANSFER',
+  processing = false,
+  allowPayLater = false,
+  onConfirmPaid,
+  onPayLater,
+  onClose,
+}: Props) {
+  const [selectedMethod, setSelectedMethod] = useState<OnlinePaymentMethod>(initialMethod);
+
+  if (!isOpen) return null;
+
+  const activeInfo = METHODS.find((m) => m.id === selectedMethod) || METHODS[0];
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm px-4">
+      <div className="bg-[#1c1c24] border border-[#2d2d3a] rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl text-white">
+        <div className="flex items-start justify-between gap-4 mb-4">
+          <div>
+            <h3 className="text-xl font-black text-white">{title}</h3>
+            {subtitle && <p className="text-sm text-gray-400 mt-1">{subtitle}</p>}
+          </div>
+          <button
+            type="button"
+            disabled={processing}
+            onClick={onClose}
+            className="text-gray-400 hover:text-white text-xl leading-none px-2 py-1"
+            aria-label="Đóng"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* Số tiền cần thanh toán */}
+        <div className="bg-[#111116] border border-[#2d2d3a] rounded-2xl p-4 mb-5 flex items-center justify-between">
+          <span className="text-sm text-gray-400">Tổng thanh toán</span>
+          <span className="text-2xl font-black text-emerald-400">
+            {amount.toLocaleString('vi-VN')} đ
+          </span>
+        </div>
+
+        {/* Chọn phương thức thanh toán */}
+        <div className="mb-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+            Chọn phương thức thanh toán
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            {METHODS.map((method) => {
+              const active = selectedMethod === method.id;
+              return (
+                <button
+                  key={method.id}
+                  type="button"
+                  disabled={processing}
+                  onClick={() => setSelectedMethod(method.id)}
+                  className={`p-2.5 rounded-xl border text-xs font-semibold transition-all flex flex-col items-center gap-1 ${
+                    active
+                      ? 'bg-red-600/20 border-red-500 text-white'
+                      : 'bg-[#252530] border-[#333342] text-gray-300 hover:border-gray-500'
+                  }`}
+                >
+                  <span className="text-lg">{method.icon}</span>
+                  <span className="text-center leading-tight">{method.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Thông tin chuyển khoản / QR mô phỏng */}
+        <div className="bg-[#252530] border border-[#333342] rounded-2xl p-4 mb-5 space-y-2 text-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-gray-400">Kênh thanh toán:</span>
+            <span className="font-semibold text-white">{activeInfo.accountTitle}</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-gray-400">Số TK / Mã ví:</span>
+            <span className="font-mono font-bold text-amber-300">{activeInfo.accountNumber}</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-gray-400">Chủ tài khoản:</span>
+            <span className="font-semibold text-white">{activeInfo.accountOwner}</span>
+          </div>
+          <div className="pt-2 border-t border-[#333342] text-xs text-gray-400">
+            Sau khi chuyển đúng số tiền, nhấn <strong className="text-emerald-400">Xác nhận đã thanh toán</strong> để hệ thống ghi nhận giao dịch.
+          </div>
+        </div>
+
+        <div className="space-y-2.5">
+          <button
+            type="button"
+            disabled={processing}
+            onClick={() => onConfirmPaid(selectedMethod)}
+            className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold py-3.5 rounded-xl transition-all"
+          >
+            {processing ? 'Đang xử lý thanh toán...' : '✅ Xác nhận đã thanh toán'}
+          </button>
+
+          {allowPayLater && onPayLater && (
+            <button
+              type="button"
+              disabled={processing}
+              onClick={() => onPayLater(selectedMethod)}
+              className="w-full bg-[#2a2a38] hover:bg-[#333342] disabled:opacity-50 text-gray-200 font-semibold py-3 rounded-xl transition-all border border-[#3f3f5a] text-sm"
+            >
+              Đặt lịch trước (Thanh toán sau)
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\modules\customer\services\customerService.ts ====================
+import { apiClient } from '@/shared/lib/apiClient';
+import {
+  Companion,
+  BookingRequest,
+  BookingHistory,
+  CompanionAvailableSlot,
+  PaymentResponse,
+} from '../types/customer.types';
+
+// Lấy danh sách companion có lọc
+export async function getCompanions(filters: { location?: string; maxPrice?: string; gender?: string } = {}) {
+  const params = new URLSearchParams();
+  if (filters.location) params.append('location', filters.location);
+  if (filters.maxPrice) params.append('maxPrice', filters.maxPrice);
+  if (filters.gender) params.append('gender', filters.gender);
+
+  return apiClient.get<Companion[]>(`/api/v1/customers/companions?${params.toString()}`);
+}
+
+// Lấy chi tiết một companion
+export async function getCompanionById(id: number) {
+  return apiClient.get<Companion>(`/api/v1/customers/companions/${id}`);
+}
+
+// Lấy lịch sử đặt lịch của khách hàng
+export async function getBookingHistory(customerId: number) {
+  return apiClient.get<BookingHistory[]>(`/api/v1/customers/${customerId}/bookings`);
+}
+
+// Tạo đơn đặt lịch mới
+export async function createBooking(booking: BookingRequest) {
+  return apiClient.post<string>('/api/v1/customers/bookings', booking);
+}
+
+// Thanh toán đơn đặt lịch
+export async function payBooking(bookingId: number, paymentMethod: string) {
+  return apiClient.post<PaymentResponse>(`/api/v1/customers/bookings/${bookingId}/pay`, {
+    paymentMethod,
+  });
+}
+
+// Hủy đơn đặt lịch
+export async function cancelBooking(bookingId: number) {
+  return apiClient.delete<string>(`/api/v1/customers/bookings/${bookingId}`);
+}
+
+// Lấy các khung giờ đã bận trong ngày của người đồng hành
+export async function getBookedSlots(companionId: number, date: string) {
+  return apiClient.get<string[]>(
+    `/api/v1/customers/companions/${companionId}/booked-slots?date=${date}`
+  );
+}
+
+// Lấy lịch rảnh hàng tuần của người đồng hành
+export async function getCompanionAvailableSlots(companionId: number) {
+  return apiClient.get<CompanionAvailableSlot[]>(
+    `/api/v1/customers/companions/${companionId}/available-slots`
+  );
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\modules\customer\types\customer.types.ts ====================
+import { BookingStatus } from '@/shared/types/common.types';
+
+// Interface Companion hiển thị trên trang khách hàng
+export interface Companion {
+  id: number;
+  fullName: string;
+  gender: number; // 0: Nữ, 1: Nam
+  age: number;
+  location: string;
+  pricePerHour: number;
+  bio?: string;
+  avatarUrl: string;
+  description?: string;
+}
+
+// Interface request đặt lịch
+export interface BookingRequest {
+  companionId: number;
+  customerId: number;
+  bookingDate: string;
+  startTime: string;
+  durationHours: number;
+  location: string;
+  totalPrice: number;
+  paymentMethod?: string;
+  paidNow?: boolean;
+}
+
+// Interface lịch sử đặt lịch
+export interface BookingHistory {
+  bookingId: number;
+  companionName: string;
+  bookingDate: string;
+  startTime: string;
+  durationHours: number;
+  location: string;
+  totalPrice: number;
+  status: BookingStatus;
+  paymentMethod?: string;
+  paymentStatus?: number; // 0: Chưa thanh toán, 1: Đã thanh toán, 2: Đã hoàn tiền
+  transactionCode?: string;
+  paidAt?: string;
+}
+
+export interface PaymentResponse {
+  bookingId: number;
+  paymentMethod: string;
+  paymentStatus: number;
+  transactionCode: string;
+  paidAt: string;
+  message: string;
+}
+
+export interface CompanionAvailableSlot {
+  dayOfWeek: number; // 0: Chủ nhật, 1-6: Thứ 2 - Thứ 7
+  startTime: string;
+  endTime: string;
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\shared\components\BookingStatusBadge.tsx ====================
+// BookingStatusBadge - Badge trạng thái dùng chung cho mọi trang
+
+interface Props {
+  status: number;
+}
+
+export default function BookingStatusBadge({ status }: Props) {
+  switch (status) {
+    case 0:
+      return (
+        <span className="bg-yellow-500/20 text-yellow-500 border border-yellow-500/50 px-3 py-1 rounded-full text-sm font-bold shadow-[0_0_10px_rgba(234,179,8,0.2)]">
+          ⏳ Chờ duyệt
+        </span>
+      );
+    case 1:
+      return (
+        <span className="bg-green-500/20 text-green-400 border border-green-500/50 px-3 py-1 rounded-full text-sm font-bold shadow-[0_0_10px_rgba(34,197,94,0.2)]">
+          ✅ Đã nhận
+        </span>
+      );
+    case 2:
+      return (
+        <span className="bg-red-500/20 text-red-400 border border-red-500/50 px-3 py-1 rounded-full text-sm font-bold shadow-[0_0_10px_rgba(239,68,68,0.2)]">
+          ❌ Đã hủy
+        </span>
+      );
+    default:
+      return (
+        <span className="bg-gray-500/20 text-gray-400 border border-gray-500/50 px-3 py-1 rounded-full text-sm font-bold">
+          Không rõ
+        </span>
+      );
+  }
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\shared\components\Footer.tsx ====================
+export default function Footer() {
+  return (
+    <footer className="bg-[#0b0b0f] border-t border-[#1c1c24] pt-12 pb-6 text-gray-400">
+      <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
+        <div className="col-span-1 md:col-span-1">
+          <div className="flex items-center gap-2 mb-4">
+            <span className="text-red-500 text-2xl">🎮</span>
+            <span className="text-white font-black text-xl tracking-wider">T-COMPANION</span>
+          </div>
+          <p className="text-sm leading-relaxed text-gray-500">
+            Nền tảng kết nối bạn đồng hành, chơi game, trò chuyện giải trí hàng đầu. Đảm bảo uy tín, an toàn và bảo mật cho mọi giao dịch.
+          </p>
+        </div>
+        
+        <div>
+          <h4 className="text-white font-bold mb-4">Về chúng tôi</h4>
+          <ul className="space-y-2 text-sm">
+            <li><a href="#" className="hover:text-red-500 transition">Giới thiệu</a></li>
+            <li><a href="#" className="hover:text-red-500 transition">Liên hệ &amp; Hỗ trợ</a></li>
+            <li><a href="#" className="hover:text-red-500 transition">Điều khoản sử dụng</a></li>
+            <li><a href="#" className="hover:text-red-500 transition">Chính sách bảo mật</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 className="text-white font-bold mb-4">Dịch vụ</h4>
+          <ul className="space-y-2 text-sm">
+            <li><a href="#" className="hover:text-red-500 transition">Thuê người chơi game</a></li>
+            <li><a href="#" className="hover:text-red-500 transition">Thuê người trò chuyện</a></li>
+            <li><a href="#" className="hover:text-red-500 transition">Bảng xếp hạng Player</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 className="text-white font-bold mb-4">Tải ứng dụng</h4>
+          <div className="flex flex-col gap-3">
+            <button className="bg-[#1c1c24] border border-[#2d2d3a] py-2 px-4 rounded-lg text-center hover:border-red-500 transition text-sm font-medium">
+              Tải trên App Store
+            </button>
+            <button className="bg-[#1c1c24] border border-[#2d2d3a] py-2 px-4 rounded-lg text-center hover:border-red-500 transition text-sm font-medium">
+              Tải trên Google Play
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <div className="text-center text-sm border-t border-[#1c1c24] pt-6 text-gray-600">
+       © 2026 T-Companion. Đồ án Quản lý dịch vụ bạn đồng hành.
+      </div>
+    </footer>
+  );
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\shared\components\MessageBox.tsx ====================
+interface MessageBoxProps {
+  isOpen: boolean;
+  message: string;
+  isSuccess: boolean;
+  onClose: () => void;
+}
+
+export default function MessageBox({ isOpen, message, isSuccess, onClose }: MessageBoxProps) {
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm px-4">
+      <div className="bg-[#1c1c24] border border-[#2d2d3a] rounded-3xl p-8 max-w-sm w-full shadow-2xl text-center">
+        <div className="text-6xl mb-4">{isSuccess ? "🎉" : "⚠️"}</div>
+        <h3 className="text-2xl font-bold text-white mb-2">
+          {isSuccess ? "Thành công!" : "Thông báo"}
+        </h3>
+        <p className="text-gray-400 mb-8">{message}</p>
+        <button
+          onClick={onClose}
+          className="w-full bg-[#2a2a38] hover:bg-[#333342] text-white font-semibold py-3.5 rounded-xl transition-all border border-[#3f3f5a]"
+        >
+          Đóng
+        </button>
+      </div>
+    </div>
+  );
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\shared\components\Navbar.tsx ====================
+'use client';
+
+import Link from 'next/link';
+import { useAuth } from '@/shared/context/AuthContext';
+
+export default function Navbar() {
+  const { user, logout } = useAuth();
+
+  return (
+    <nav className="bg-[#0b0b0f] border-b border-[#1c1c24] sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="flex justify-between items-center h-16">
+          <Link href="/" className="flex items-center gap-2">
+            <span className="text-red-500 text-2xl">🎮</span>
+            <span className="text-white font-black text-xl tracking-wider">T-COMPANION</span>
+          </Link>
+
+          <div className="hidden md:flex items-center gap-8">
+            <Link href="/" className="text-red-500 font-semibold hover:text-red-400 transition">
+              Thuê người chơi
+            </Link>
+            <Link href="/history" className="text-gray-400 font-medium hover:text-white transition">
+              Lịch sử đặt
+            </Link>
+            {user?.role === 'COMPANION' && (
+              <Link
+                href="/companion/dashboard"
+                className="text-amber-400 font-medium hover:text-amber-300 transition"
+              >
+                Kênh Đồng Hành
+              </Link>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3">
+            {user ? (
+              <>
+                <span className="text-sm text-gray-300 hidden sm:inline">
+                  Xin chào, <strong className="text-white">{user.fullName}</strong>
+                </span>
+                <button
+                  onClick={logout}
+                  className="bg-[#1c1c24] hover:bg-red-600/20 text-red-400 border border-red-500/30 px-4 py-2 rounded-lg text-sm font-semibold transition"
+                >
+                  Đăng xuất
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/login">
+                  <button className="text-gray-300 hover:text-white font-medium px-4 py-2 transition">
+                    Đăng nhập
+                  </button>
+                </Link>
+                <Link href="/register">
+                  <button className="bg-red-600 hover:bg-red-500 text-white px-5 py-2 rounded-lg font-bold transition-all shadow-[0_0_10px_rgba(220,38,38,0.3)]">
+                    Đăng ký
+                  </button>
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\shared\context\AuthContext.tsx ====================
+'use client';
+
+import { createContext, useContext, useEffect, useSyncExternalStore, ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+
+export interface AuthUser {
+  userId: number;
+  fullName: string;
+  email: string;
+  role: string;
+}
+
+interface AuthSnapshot {
+  user: AuthUser | null;
+  token: string | null;
+  isHydrated: boolean;
+}
+
+interface AuthContextType {
+  user: AuthUser | null;
+  token: string | null;
+  isLoading: boolean;
+  saveAuth: (data: AuthUser & { token: string }) => void;
+  logout: () => void;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+const SERVER_SNAPSHOT: AuthSnapshot = {
+  user: null,
+  token: null,
+  isHydrated: false,
+};
+
+let cachedRawToken: string | null = null;
+let cachedRawUser: string | null = null;
+let cachedSnapshot: AuthSnapshot = {
+  user: null,
+  token: null,
+  isHydrated: true,
+};
+
+function getClientSnapshot(): AuthSnapshot {
+  if (typeof window === 'undefined') return SERVER_SNAPSHOT;
+  const rawToken = localStorage.getItem('t_companion_token');
+  const rawUser = localStorage.getItem('t_companion_user');
+
+  if (rawToken === cachedRawToken && rawUser === cachedRawUser) {
+    return cachedSnapshot;
+  }
+
+  cachedRawToken = rawToken;
+  cachedRawUser = rawUser;
+
+  if (!rawToken || !rawUser) {
+    cachedSnapshot = { user: null, token: null, isHydrated: true };
+    return cachedSnapshot;
+  }
+
+  try {
+    cachedSnapshot = {
+      user: JSON.parse(rawUser) as AuthUser,
+      token: rawToken,
+      isHydrated: true,
+    };
+  } catch {
+    cachedSnapshot = { user: null, token: null, isHydrated: true };
+  }
+
+  return cachedSnapshot;
+}
+
+function getServerSnapshot(): AuthSnapshot {
+  return SERVER_SNAPSHOT;
+}
+
+function subscribeAuth(onStoreChange: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  const handleStorage = (event: StorageEvent) => {
+    if (
+      event.key === 't_companion_token' ||
+      event.key === 't_companion_user' ||
+      event.key === null
+    ) {
+      onStoreChange();
+    }
+  };
+  const handleCustom = () => onStoreChange();
+
+  window.addEventListener('storage', handleStorage);
+  window.addEventListener('t_companion_auth_change', handleCustom);
+  return () => {
+    window.removeEventListener('storage', handleStorage);
+    window.removeEventListener('t_companion_auth_change', handleCustom);
+  };
+}
+
+function isJwtExpired(token: string): boolean {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return true;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(base64)) as { exp?: number };
+    if (typeof payload.exp !== 'number') return false;
+    return payload.exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const snapshot = useSyncExternalStore(subscribeAuth, getClientSnapshot, getServerSnapshot);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (snapshot.token && isJwtExpired(snapshot.token)) {
+      localStorage.removeItem('t_companion_token');
+      localStorage.removeItem('t_companion_user');
+      window.dispatchEvent(new Event('t_companion_auth_change'));
+    }
+  }, [snapshot.token]);
+
+  const saveAuth = (data: AuthUser & { token: string }) => {
+    const userInfo: AuthUser = {
+      userId: data.userId,
+      fullName: data.fullName,
+      email: data.email,
+      role: data.role,
+    };
+    localStorage.setItem('t_companion_token', data.token);
+    localStorage.setItem('t_companion_user', JSON.stringify(userInfo));
+    window.dispatchEvent(new Event('t_companion_auth_change'));
+  };
+
+  const logout = () => {
+    localStorage.removeItem('t_companion_token');
+    localStorage.removeItem('t_companion_user');
+    window.dispatchEvent(new Event('t_companion_auth_change'));
+    router.push('/login');
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user: snapshot.user,
+        token: snapshot.token,
+        isLoading: !snapshot.isHydrated,
+        saveAuth,
+        logout,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth phải được dùng bên trong AuthProvider');
+  return ctx;
+}
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\shared\lib\apiClient.ts ====================
+export const API_BASE_URL = 'http://localhost:8080';
+
+async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('t_companion_token') : null;
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+
+  const headers: Record<string, string> = {
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+    ...(options.headers as Record<string, string>),
+  };
+
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+    ...options,
+    headers,
+  });
+
+  const contentType = res.headers.get('content-type') || '';
+  const data = contentType.includes('application/json') ? await res.json() : await res.text();
+
+  if (!res.ok) {
+    if (res.status === 401 && typeof window !== 'undefined') {
+      localStorage.removeItem('t_companion_token');
+      localStorage.removeItem('t_companion_user');
+      window.dispatchEvent(new Event('t_companion_auth_change'));
+    }
+
+    const errMsg =
+      typeof data === 'string'
+        ? data || 'Có lỗi xảy ra!'
+        : data?.message || data?.error || 'Có lỗi xảy ra!';
+    throw new Error(errMsg);
+  }
+
+  return data as T;
+}
+
+export const apiClient = {
+  get: <T>(endpoint: string) => request<T>(endpoint, { method: 'GET' }),
+  post: <T>(endpoint: string, body: unknown) =>
+    request<T>(endpoint, { method: 'POST', body: JSON.stringify(body) }),
+  postForm: <T>(endpoint: string, formData: FormData) =>
+    request<T>(endpoint, { method: 'POST', body: formData }),
+  put: <T>(endpoint: string, body?: unknown) =>
+    request<T>(endpoint, { method: 'PUT', body: body ? JSON.stringify(body) : undefined }),
+  delete: <T>(endpoint: string) => request<T>(endpoint, { method: 'DELETE' }),
+};
+
+
+==================== FILE: D:\Backup_project_bandonghanh\web-bandonghanh\companion-frontend\src\shared\types\common.types.ts ====================
+// Interface dùng chung toàn hệ thống
+
+export type BookingStatus = 0 | 1 | 2; // 0: Chờ duyệt, 1: Đã nhận, 2: Đã hủy
+
+export interface User {
+  id: number;
+  fullName: string;
+  email: string;
+  role: 'customer' | 'companion';
+}
+

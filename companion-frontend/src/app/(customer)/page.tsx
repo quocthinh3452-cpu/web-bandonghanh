@@ -14,7 +14,8 @@ export default function SearchCompanionsPage() {
       if (filters.maxPrice) params.append('maxPrice', filters.maxPrice);
       if (filters.gender) params.append('gender', filters.gender);
 
-      const res = await fetch(`http://localhost:8080/api/v1/customers/companions?${params.toString()}`);
+      // const res = await fetch(`http://localhost:8080/api/v1/customers/companions?${params.toString()}`);
+      const res = await fetch(`https://web-bandonghanh.onrender.com/api/v1/customers/companions?${params.toString()}`);
       if (res.ok) {
         const data = await res.json();
         setCompanions(data);

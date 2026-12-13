@@ -21,7 +21,8 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/customers")
-@CrossOrigin(origins = "http://localhost:3000") // Mở CORS cho Next.js gọi API
+//@CrossOrigin(origins = "http://localhost:3000") // Mở CORS cho Next.js gọi API
+@CrossOrigin(originPatterns = "*")
 @RequiredArgsConstructor
 public class CustomerController {
 

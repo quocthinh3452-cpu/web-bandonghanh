@@ -1,5 +1,5 @@
-export const API_BASE_URL = 'http://localhost:8080';
-
+// export const API_BASE_URL = 'http://localhost:8080';
+export const API_BASE_URL = 'https://web-bandonghanh.onrender.com';
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const token = typeof window !== 'undefined' ? localStorage.getItem('t_companion_token') : null;
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
